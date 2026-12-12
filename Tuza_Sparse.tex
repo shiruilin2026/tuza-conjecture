@@ -1,0 +1,2800 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amsmath,amsthm,amssymb,booktabs,microtype}
+\usepackage[margin=1.05in]{geometry}
+\usepackage{xcolor}
+\usepackage[colorlinks=true,linkcolor=blue!50!black,citecolor=blue!50!black,urlcolor=blue!50!black]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\DeclareMathOperator{\mad}{mad}
+\newcommand{\K}{\mathcal K}
+\title{Triangle packing, covering and the equality case\\at bounded maximum average degree}
+\author{}
+\date{Working paper, 12 December 2026}
+\begin{document}
+\maketitle
+\begin{abstract}
+For a graph $G$, let $\nu(G)$ and $\tau(G)$ be the maximum number of
+edge-disjoint triangles and the minimum number of edges meeting all
+triangles, respectively. We prove by a computer-assisted argument that
+$\tau(G)\le 2\nu(G)$ when every nonempty subgraph has average degree
+at most $1831/233$. In this range equality holds precisely when each
+component of triangles under adjacency by a shared edge forms a
+$K_4$ or a $K_5$. Our proof studies the
+first failure of the inequality or of the equality characterization.
+In particular, a local reduction attaining equality forces a specific
+structure in the graph that remains. Comparing two such reductions
+can preclude external triangles through selected edges. For $K_4$-free
+graphs with at least one triangle we separately prove strict inequality
+under the weaker density hypothesis $\mad(G)\le399/37$.
+\end{abstract}
+
+\noindent\textbf{Guide to the revision.} The original thresholds are retained as intermediate theorems. Theorems~\ref{thm:extendedgeneral} and~\ref{thm:kfendpoint} give the improved endpoints. Section~\ref{sec:oneabove} studies reductions leaving a deficit of one. Theorems~\ref{thm:sep} and~\ref{thm:delete7} constrain small vertex separators and sets of at most seven deleted edges. This computer-assisted proof proposal is unrefereed. The source package contains both sets of verifiers.
+\clearpage
+\setcounter{tocdepth}{1}
+\tableofcontents
+\clearpage
+\section{Introduction}
+
+All graphs here are finite and simple. A \emph{packing} is a set of
+pairwise edge-disjoint triangles. A \emph{cover} is a set of edges
+containing at least one edge of each triangle. Write $\nu(G)$ for the
+largest size of a packing in $G$, and $\tau(G)$ for the smallest size of
+a cover. Tuza's conjecture~\cite{Tuza} asks whether
+\[
+                          \tau(G)\le 2\nu(G)
+\]
+holds for every graph. The union of the edges of a maximum packing
+immediately gives $\tau(G)\le 3\nu(G)$. The factor two in the conjecture
+is attained on both $K_4$ and $K_5$.
+
+Consider the graph whose vertices are the triangles of $G$, adjacent
+when they share an edge. For each component of this graph take the
+union of its triangles as a subgraph of $G$. We call the resulting
+subgraphs the \emph{triangle components} of $G$. They are edge-disjoint,
+and both $\nu$ and $\tau$ are additive over them. Edges lying on no
+triangle play no role. Call a graph \emph{classified} if every triangle
+component is isomorphic to $K_4$ or $K_5$. A triangle-free graph is
+classified, by convention.
+
+For a graph $G$ of positive order set
+\[
+          \mad(G)=\max_{\substack{F\subseteq G\\ |V(F)|>0}}
+                      \frac{2|E(F)|}{|V(F)|},
+\]
+and put $\mad(G)=0$ for a graph with no vertices.
+
+\begin{theorem}\label{main}
+If $\mad(G)\le47/6$, then $\tau(G)\le 2\nu(G)$, with equality if and
+only if $G$ is classified.
+\end{theorem}
+
+In Section~\ref{sec:kfour} we also prove a separate result for
+$K_4$-free graphs. Theorem~\ref{thm:kfour} gives
+$\tau(G)\le 2\nu(G)-1$ whenever $G$ is $K_4$-free, contains a triangle,
+and satisfies $\mad(G)<137/13$. Neither density hypothesis puts a bound
+on the maximum vertex degree.
+
+\subsection{Context and contributions}
+
+Puleo~\cite{Puleo} proved the inequality for $\mad(G)<7$, introducing
+reducible sets and a matching condition on neighborhoods.
+Gupta~\cite{Gupta} and Kandasamy~\cite{Kandasamy} report bounds of
+seven and ten, respectively, on the maximum vertex degree under which
+the conjecture holds. Gupta's analysis of two adjacent vertices of
+degree seven and the graph on their common neighbors motivates one of
+our finite calculations. Tsujimura~\cite{Tsujimura} uses density
+bounds together with restrictions on how many triangles contain
+an edge. In a different direction, a recent preprint of
+Vuong~\cite{Nguyen} reports the universal bound
+$\tau(G)\le (8/3)\nu(G)$.
+
+Two recent unrefereed manuscripts of Eriksson~\cite{Eriksson1,Eriksson2}
+report the inequality under the hypotheses $\mad(G)<67/7$ in the
+$K_4$-free case and $\mad(G)<249/35$ in general. There is considerable
+overlap in the local ideas, including the matching condition at a subset
+of a neighborhood, strict expansion of independent sets, and reductions
+at several vertices. We give the arguments required here in full.
+The finite verifications in this paper are independent of the
+certificates in the cited work.
+
+Our starting point is to minimize simultaneously over failures of
+the proposed inequality and failures of the proposed equality
+characterization. A first failure must attain equality, and deleting
+the edges of \emph{any} triangle decreases the cover number by three.
+The main structural issue is then to justify reductions when the
+packing gain and the cover cost are in exact ratio $1:2$. We prove
+that the matching obstruction extends to this setting. We also use
+two consequences of equality in local calculations. A residual graph
+cannot contain an induced $K_4$ minus an edge, and two different
+residuals can certify the absence of external triangles through a
+retained edge. These conclusions permit a more restrictive analysis
+of links, including those of degree seven with prescribed neighbors
+of larger degree.
+
+The computer-assisted steps in the proof of Theorem~\ref{main} use
+the accompanying \texttt{verify.py} and \texttt{profiles.jsonl}, together
+with the degree-nine calculation in Section~\ref{sec:ninefive}.
+The program generates the relevant finite families and checks the
+witnesses using integer arithmetic and exact rational numbers. Section
+\ref{sec:kfour} describes the separate verification for $K_4$-free
+graphs. None of these calculations uses the failure of a search to
+find a packing or a cover as evidence for impossibility.
+
+\section{A first failure and its links}\label{prelim}
+
+For a triangle on vertices $a,b,c$ we write $abc$. For a set $D$ of
+edges write $G-D$ for the graph obtained by deleting these edges, and
+abbreviate $G-E(T)$ to $G-T$ when $T$ is a triangle. Write $\lambda(xy)$
+for the number of triangles containing the edge $xy$ in the graph
+under discussion. The \emph{link} of $v$ is $L_v=G[N_G(v)]$. Thus the
+degree of $x$ in $L_v$ is $\lambda(vx)$.
+
+For a graph $H$, the \emph{joint assertion} is the statement
+\[
+ \tau(H)\le 2\nu(H) \quad\text{and, in case of equality,}\quad
+ H\text{ is classified}.
+\]
+A \emph{first failure} is a graph $H$ without isolated vertices
+which fails the joint assertion and for which every subgraph with fewer
+edges satisfies it. A failure inside a graph
+$G$ always yields a first failure inside $G$, by minimizing the number
+of edges and discarding isolated vertices. We work with such an $H$
+until the proof of Theorem~\ref{main} is complete. Let $k=\nu(H)$.
+
+We record the elementary facts about the two clique types that we
+will use. In $K_4$ one triangle is a maximum packing and a pair of
+disjoint edges is a minimum cover. In $K_5$ the maximum packing has
+size two. A packing of three triangles would leave one edge, whereas
+every vertex of the uncovered graph must have even degree. A minimum
+cover has size four, for instance the edges within the parts of a
+partition into a triple and a pair. This is optimal by Mantel's theorem.
+In either clique a minimum cover can be chosen to contain any specified
+edge. Also, a maximum packing can avoid any two incident edges. In
+$K_4$ use the face opposite their common endpoint. In $K_5$ extend
+the two edges to a $4$-cycle and use the two triangles in the
+complement of the cycle. These observations may be applied separately
+in different components of a classified graph.
+
+\begin{lemma}\label{first}
+The graph $H$ consists of one triangle component, is unclassified,
+and satisfies $\tau(H)=2k$. For each triangle $T$,
+\[
+             \nu(H-T)=k-1,\qquad \tau(H-T)=2k-3 .
+\]
+Every edge has multiplicity at least two, and two adjacent edges in
+a common $K_4$ cannot both have multiplicity two.
+\end{lemma}
+\begin{proof}
+Additivity and minimality give the component assertion. A classified
+graph satisfies the joint assertion, so $H$ is unclassified.
+Fix a triangle $T=abc$ and put $F=H-T$. We have
+\[
+  2k\le\tau(H)\le\tau(F)+3\le2\nu(F)+3\le2k+1 .
+\]
+Thus $\nu(F)=k-1$. If $\tau(F)=2k-2$, then $F$ is classified.
+For $ij\in E(T)$ call $x$ a tip at $ij$ if $ix,jx\in E(F)$.
+Two different edges of $T$ cannot have distinct tips. Otherwise the
+two corresponding triangles are edge-disjoint. Each triangle
+component of $F$ contains at most one of $a,b,c$, so in each such
+component the edges needed by the two triangles form at most two
+edges incident to one vertex. A maximum packing of $F$ can avoid
+them, contradicting $\nu(H)=k$.
+
+At least two edges must have tips, since otherwise one edge would
+suffice in addition to a minimum cover of $F$. Their common tip $x$
+is then a tip at all three edges, and the only one. If any of
+$ax,bx,cx$, say $ax$, is on a triangle in $F$, include it in a
+minimum cover of $F$ and add $bc$. This gives a cover of size $2k-1$.
+Otherwise the $K_4$ on $a,b,c,x$ is a whole triangle component of $H$,
+also impossible. We obtain $\tau(F)=2k-3$ and $\tau(H)=2k$.
+
+In particular, adding $E(T)$ to a minimum cover of $F$ gives a
+minimum cover of $H$. Each edge of $T$ must be the unique covered
+edge of some other triangle. If two adjacent edges of $T$ have
+multiplicity two and their other triangles share an edge, we may
+replace these two edges in the cover by that shared edge. The third
+edge still covers $T$. This proves both multiplicity assertions.
+\end{proof}
+\subsection{Separating small cliques}
+
+For a $K_4$ or $K_5$ subgraph $Q$ of $H$, call an edge of $Q$
+\emph{exposed} if it lies in a triangle of $H$ outside $Q$.
+
+\begin{lemma}\label{split}
+Suppose $J\subseteq E(Q)$ can be avoided by a maximum packing of
+$Q$, and that a minimum cover of $Q$ contains all exposed edges outside
+$J$. Then $H'=H-(E(Q)\setminus J)$ is classified and $J\ne\varnothing$.
+If $J$ consists of one exposed edge, that edge lies on at least two
+triangles outside $Q$. In a $K_5$ the exposed edges cannot all be
+incident to a single vertex.
+\end{lemma}
+\begin{proof}
+A triangle outside $Q$ uses at most one of its edges. Thus
+\[
+ \tau(H)\le \tau(H')+\tau(Q)
+          \le 2\nu(H')+2\nu(Q)\le 2\nu(H).
+\]
+Equality holds by Lemma~\ref{first}, and $H'$ is a proper subgraph,
+so it is classified. If $J$ is empty, some edge is exposed because
+$H$ is a single unclassified component. A triangle through that
+edge outside $Q$ can be added to maximum packings of $Q$ and $H'$.
+The first avoids the exposed edge and the second avoids the two other
+edges, which are incident. This contradicts equality. If $J$
+consists of one exposed edge, it lies on a triangle in $H'$ and hence
+on at least two such triangles.
+
+Finally suppose $Q$ is a $K_5$ with exposures confined to edges at
+$v$. We may retain any pair of edges at $v$ as $J$, and cover the
+other two as part of a triple in a minimum cover. Some $vx$ is
+exposed. In a residual with $vx$ retained it belongs to a clique
+component whose other vertices, apart from $v,x$, are outside $Q$,
+since $x$ has no other retained neighbor in $Q$. Change the retained
+pair to omit $vx$. On $v,x$ and two of those outside vertices the
+new residual contains an induced $K_4$ minus $vx$. No classified
+graph can contain this graph as an induced subgraph, since the two
+triangles sharing an edge would belong to a single clique component.
+\end{proof}
+
+\subsection{The endpoint condition for matchings}
+
+We denote the set of endpoints of a matching $M$ by $V(M)$. An
+ordinary vertex cover meets every edge of a graph in at least one
+vertex. The weak König--Egerváry condition of Puleo~\cite{Puleo}
+asks for a matching $M$ such that deleting $M$ leaves a graph with
+a vertex cover of size at most $|M|$. The next lemma uses only the
+edges touching $V(M)$, as in the reduction of~\cite{Eriksson1}.
+Its proof handles equality in the packing-covering estimate.
+
+\begin{lemma}\label{link}
+Fix a vertex $v$ of $H$ with link $L=L_v$. For any nonempty matching
+$M$ in $L$ the graph of edges in $L-M$ touching $V(M)$ has vertex
+cover number strictly greater than $|M|$.
+\end{lemma}
+\begin{proof}
+Suppose $M$ has size $m>0$ and $C$ is a vertex cover of the indicated
+edges with $|C|\le m$. Put $W=V(M)$ and delete the edges $M$ and
+all $vx$ with $x\in W$ to form $R$. The $m$ triangles through $v$
+on $M$ can be appended to every packing of $R$. The edges of $M$
+and the edges from $v$ to $C$ cover all triangles lost. Consequently
+\begin{equation}\label{tight}
+ 2k=\tau(H)\le\tau(R)+m+|C|\le 2\nu(R)+2m\le 2k .
+\end{equation}
+It follows that $|C|=m$, $\nu(R)=k-m$, and $R$ is classified.
+Call an edge of $R$ \emph{free} if it lies on no triangle of $R$.
+
+For $i=xa\in M$, an \emph{option} for $i$ is a two-edge path in $R$
+from $x$ to $a$. Its middle vertex is the tip. An option is free when
+both its edges are free. Every $i$ has an option, by the multiplicity
+bound and because a triangle contains at most one edge of $M$.
+Each clique component of $R$ meets all options for $i$ together in
+at most one edge. It cannot contain both $x$ and $a$. If it contained
+two option edges $xp,xq$, then $pq$ would belong to the component,
+and the triangle $apq$ in $R$ would put $a$ there as well.
+
+Whenever $i$ has an endpoint in $C$, it has a free option.
+Otherwise choose one relevant edge in each clique component
+meeting its options and include that edge in the corresponding minimum
+cover. All options for $i$ would be met, and the triangle on $i$ at
+$v$ is already covered by an edge from $v$ to $C$. Omitting $i$ from
+the cover in~\eqref{tight} gives a contradiction.
+
+Suppose $i=xa$ has a free option through $b$ and $j=yb$ has a free
+option through $a$, where $i,j\in M$ are distinct. Neither $i$ nor
+$j$ has any option with tip outside $\{x,a,y,b\}$. Indeed if $i$ had
+such an option through $w$, replace the two triangles on $i,j$ at
+$v$ by
+\[
+                             xaw,\quad yab,\quad vxb .
+\]
+These three triangles are edge-disjoint. Their edges in $R$ other
+than $xw,aw$ are $ya,ab,xb$, all free. A maximum packing of $R$
+can avoid $xw,aw$, giving $k+1$ triangles in $H$. The argument at
+$j$ is the same. Every conflict, that is, a shared path edge of free
+options for distinct matching edges, has this form after relabeling.
+
+\medskip
+\noindent\emph{There is no clique component of $R$.}
+Suppose $Q$ is such a component. Any exposure of $Q$ must use a
+deleted edge. If $v\in V(Q)$, then $Q$ avoids $W$, so exposures are
+confined to edges at $v$. In a $K_4$ the opposite face would consist
+of edges of multiplicity two, contrary to Lemma~\ref{first}, and for
+a $K_5$ we have Lemma~\ref{split}.
+
+Thus $v\notin V(Q)$. Put $A=V(Q)\cap V(L)$ and $t=|A|$. At most one
+vertex of $A$ is unmatched, since two unmatched ones would form a
+triangle through $v$ in $R$ using an edge of $Q$. In particular all
+edges in $A$ touch $W$, and at most one vertex of $A$ is outside $C$.
+An exposed edge with an endpoint outside $L$ must have its other
+endpoint in $A$ and must use a matching edge at that endpoint for
+its external triangle. It therefore has exactly one external
+triangle. By the observation on options, at most one such exposed
+edge is possible at each vertex of $A$.
+
+If $t\le 2$, there are at most three exposed edges. In a $K_4$ the
+unexposed edges must be a matching by Lemma~\ref{first}, an
+impossibility. In a $K_5$ retain one exposed edge going outside $L$
+if present, and retain none otherwise. The remaining exposures
+number at most two, and any two edges of $K_5$ lie in a common minimum
+cover, whether incident or disjoint. Lemma~\ref{split} gives a
+contradiction in both cases.
+
+Let $t\ge3$. If $z\in A$ is unmatched, choose a matched
+$x\in A\cap C$. Replace its triangle through $v$ by the triangle on
+a free option for its matching edge and the triangle $vxz$. The
+option cannot use $xz$, since $xz$ is not free. The two edges
+$xz,vz$ of $R$ may be avoided simultaneously, contradicting~\eqref{tight}.
+
+Now all $t$ vertices are matched to distinct partners outside $Q$.
+Fix a free option for the matching edge at each $x\in A\cap C$.
+For two such vertices $x,y$ the options must conflict. Otherwise
+replace their triangles at $v$ by the two option triangles and $vxy$,
+choosing a maximum packing of $R$ avoiding $xy$. Neither option can
+use $xy$. Thus for matching edges $xa,yb$ the conflict has exactly
+the form considered above, with tips $b$ and $a$. This rules out
+three vertices of $A\cap C$, since a fixed option cannot have its
+tip on two other matching edges.
+
+It remains that $t=3$ and $A\cap C=\{x,y\}$. The conflict forbids
+any option for $xa,yb$ with tip outside the four matched endpoints.
+Thus neither $x$ nor $y$ has an exposure to a vertex of $Q$ outside
+$L$. For $K_4$ this gives two adjacent edges of multiplicity two.
+For $K_5$ the only possible exposures outside the triple $A$ consist
+of at most one edge from the third vertex of $A$. Retain that edge
+if present and take the minimum cover containing the edges of $A$.
+Once more Lemma~\ref{split} gives a contradiction.
+
+\medskip
+\noindent\emph{The triangle-free residual.}
+We have shown that $R$ is triangle-free. An edge with an endpoint
+outside $N_H[v]$ cannot lie on a triangle through $v$, and can occur
+in at most one triangle using $M$, since only its other endpoint
+can be matched. This contradicts the multiplicity bound. Thus $H$
+is the cone over $L$, meaning it consists of $L$ and $v$ joined to
+all its vertices. Every triangle in $L$ contains exactly one edge
+of $M$.
+
+All options are now free. Suppose two of them conflict, with the
+labels $xa,yb$ used above. If $xy$ is absent, $xa$ has only the tips
+$v,b$ in $H$. Also the only triangle on $xb$ besides $vxb$ must use
+$xa$ or $yb$, the latter requiring $xy$. Hence $xa$ and $xb$ have
+multiplicity two in the $K_4$ on $v,x,a,b$, impossible. If $xy$ is
+present the four endpoints and $v$ form a $K_5$. Its six edges
+within $L$ have no external triangles, since the two matching edges
+have no outside options and a further triangle on a cross edge
+would require such an option. This contradicts Lemma~\ref{split}.
+
+Select one option for every matching edge. The corresponding $m$
+triangles are edge-disjoint and use no edge at $v$. Every edge in
+$L$ must be used, since otherwise its triangle through $v$ could be
+added. This holds for every selection. Hence each matching edge has
+only one option, as changing one would leave its former path edges
+unused. Every triangle of $H$ therefore belongs to one of the $m$
+copies of $K_4$ obtained by adjoining $v$ to the selected triangles.
+If two copies share an edge, choose their two-edge covers to contain
+that edge, obtaining a total cost at most $2m-1$. If none share an
+edge, $H$ is classified. Both conclusions are impossible.
+\end{proof}
+
+\begin{corollary}\label{hall}
+For every nonempty independent set $I$ in a link $L$ we have
+$|N_L(I)|>|I|$.
+\end{corollary}
+\begin{proof}
+A minimal violation has at least two vertices by the minimum degree
+condition, and its neighborhood must have size exactly $|I|$ by
+minimality. By Hall's theorem it can be matched onto its neighborhood.
+That neighborhood covers all edges touching the matching, contrary
+to Lemma~\ref{link}.
+\end{proof}
+
+\section{The local verification method}\label{verify}
+
+A \emph{profile} records a set of vertices called centers, their full
+neighborhoods, and specified edges and nonedges among the recorded
+vertices. Other recorded vertices are called terminals. In particular,
+every pair in the neighborhood of a center has known adjacency.
+Some other pairs of terminals may be left unspecified. A triangle
+through a center is always completely specified.
+
+\begin{lemma}\label{cert}
+Let $D$ be a nonempty set of specified edges, and let $\mathcal P$
+be a packing with $E(T)\subseteq D$ for every $T\in\mathcal P$.
+Suppose $C$ is a set of at most $2|\mathcal P|$ edges meeting every
+triangle containing an edge of $D$. Then
+\[
+                       |C|=2|\mathcal P|
+        \quad\text{and}\quad H-D\text{ is classified}.
+\]
+\end{lemma}
+\begin{proof}
+Every packing of $H-D$ extends by $\mathcal P$, and every cover of
+$H-D$ extends by $C$. Thus
+\[
+ 2k=\tau(H)\le\tau(H-D)+|C|
+ \le 2\nu(H-D)+2|\mathcal P|\le 2k .
+\]
+Minimality of $H$ gives the conclusion.
+\end{proof}
+
+The usual certificates delete every edge incident to a center and
+every packed edge. They pay, that is, include in $C$, every packed
+terminal edge and meet all triangles through the centers.
+Thus even unknown triangles involving a deleted terminal edge are
+met. We use the following terminology.
+\begin{itemize}
+\item A \emph{strict certificate} has $|C|<2|\mathcal P|$.
+\item A \emph{diamond certificate} has $|C|=2|\mathcal P|$ and
+exhibits four terminals inducing two triangles with a shared edge
+and nonadjacent tips in $H-D$. The missing edge must be known absent
+or deleted.
+\end{itemize}
+Either certificate rules out its profile by Lemma~\ref{cert}.
+
+Equality can also give negative information about triangles whose
+third vertex lies outside the profile. The following rule is used
+even when the induced graph on the terminals is not fully known.
+
+\begin{lemma}\label{change}
+Consider two deleted sets $D,D'$ on the same profile, each justified
+by Lemma~\ref{cert}, and a terminal edge $e\in D'\setminus D$.
+Suppose no triangle containing $e$ in $H-D$ lies wholly within the
+profile. Then $H$ has no triangle containing $e$ with a vertex outside
+the profile.
+\end{lemma}
+\begin{proof}
+Any such triangle would survive in $H-D$. Its clique component would
+contain the endpoints of $e$ and at least two more vertices, all these
+additional vertices outside the profile by hypothesis. On the endpoints
+and two of those vertices, $H-D'$ retains every edge except $e$.
+This contradicts classification of $H-D'$.
+\end{proof}
+
+To apply this rule the verifier requires all adjacencies from both
+endpoints of $e$ to recorded vertices to be known. It checks the
+hypothesis on triangles explicitly. In subsequent certificates the edge
+$e$ may be deleted without paying for it, provided every local triangle
+lost is still met. A chain of such deductions in the certificate data
+is processed in order, allowing in a given round only the conclusions
+of earlier rounds. In this calculation one round always suffices.
+
+\subsection{Enumeration of links}
+
+In a link, every vertex has degree at least two by Lemma~\ref{first}.
+Two adjacent vertices of degree two cannot occur together on a link
+triangle. Indeed the corresponding two edges through the center
+would be adjacent edges of multiplicity two in a $K_4$.
+These tests and Lemma~\ref{link} apply to each connected component
+of a link.
+
+The verifier generates unlabeled graphs up to order eight, starting
+with the empty graph and adding one vertex in every possible way.
+It groups vertices by degree and, at order eight, refines the groups
+by the numbers of neighbors in each group until stable. It then
+compares all labelings within the groups and keeps a lexicographic
+minimum. Thus any merged graphs are isomorphic. Completeness follows
+inductively by deleting one vertex. The counts at orders one through
+eight are
+\[
+                    1,\ 2,\ 4,\ 11,\ 34,\ 156,\ 1044,\ 12346 .
+\]
+At orders up to seven we filter connected graphs by the preceding
+degree tests and by enumerating all nonempty matchings and all
+candidate covers of their size in Lemma~\ref{link}. Smaller covers
+can always be enlarged.
+
+There are no remaining components up to order four. At orders five
+and six the only possibilities are complete graphs minus matchings.
+At seven there are $109$ candidates. For order eight we will only
+need a superset of the eligible links. We apply the two degree tests
+and exclude any link with a perfect matching whose removal leaves
+a vertex cover of size four. For each possible complement of the
+cover on four vertices, require the edges inside that complement
+to form a matching and test whether they extend to a perfect matching.
+The extension test recursively matches the first remaining vertex
+in every possible way. This leaves $514$ candidates.
+
+\begin{lemma}\label{degrees}
+Every vertex of $H$ has degree five or at least seven. A vertex of
+degree five has link $K_5$ or $K_5$ minus one edge.
+\end{lemma}
+\begin{proof}
+By the census every component of a link has order at least five.
+In particular links of orders five through nine are connected.
+Let $L=L_v$ have order $d$ equal to five or six. For a matching
+$M$ in $L$ form $R$ by deleting $M$ and all edges at $v$.
+Suppose every triangle-free spanning subgraph of $L-M$ has an
+independent set of size at least $d-|M|$. Then $R$ is classified.
+To see this, first take a minimum cover of $R$. The edges of $L-M$
+outside it form a triangle-free graph. They can therefore be covered
+by at most $|M|$ vertices of $L$. Pay the corresponding edges at $v$
+and all of $M$. Adjoining the triangles of $M$ through $v$ to a packing in $R$
+gives the last inequality in
+\[
+   2k\le \tau(R)+2|M|\le 2\nu(R)+2|M|\le 2k .
+\]
+Hence $R$ is classified.
+
+For $d=6$, every perfect matching qualifies by $R(3,3)=6$.
+Here $L$ is complete minus a matching by the census. The complement
+of $L-M$ is the union of two matchings, hence bipartite, so $L-M$
+contains a triangle. Its clique component in $R$ contains at most
+three vertices of $L$, since the pairs of $M$ are missing. Take
+another perfect matching $M'$ of $L$ containing one edge of this
+triangle. Such a matching exists since the four vertices left after
+choosing that edge induce $K_4$ minus a matching. Passing to the
+residual for $M'$ deletes exactly one edge of the old clique. It
+leaves an induced $K_4$ minus an edge, impossible.
+
+For $d=5$, suppose $L$ is missing two disjoint edges $ab,cd$, and
+write $z$ for the last vertex. Take $M=\{ac,bd\}$ and
+$M'=\{ad,bc\}$. In each case the remaining link is a cone over
+two disjoint edges, so it contains no $5$-cycle. A triangle-free graph
+on five vertices with no independent triple must be a $5$-cycle. Indeed,
+both it and its complement have maximum degree at most two.
+Hence both matchings qualify. The clique of $R$ containing $zad$
+loses just $ad$ on passing to the other residual, again impossible.
+\end{proof}
+\section{Vertices of degree five}\label{small}
+
+Call a vertex \emph{small} if its degree is five, and \emph{high}
+if its degree is at least eight. A small vertex is called complete
+or incomplete according as its link is complete or lacks one edge.
+Every edge at a complete small vertex has multiplicity four.
+At an incomplete one there are three edges of multiplicity four
+and two of multiplicity three.
+
+\begin{lemma}\label{smalldegree}
+The following assertions hold in $H$.
+\begin{enumerate}
+\item Small vertices form an independent set.
+\item Two small vertices have at most three common neighbors,
+and at most two if either of them is incomplete.
+\item If $v$ is small and $\lambda(vw)=4$, then $w$ has degree at
+least nine.
+\item If $v$ is small and $w$ has degree seven with $vw\in E(H)$,
+then $\lambda(vw)=3$. The other six neighbors of $w$ induce a $K_6$.
+A small vertex has at most one neighbor of degree seven.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We describe the finite cases checked in \texttt{verify.py}. The
+following table gives the numbers of profiles and the types of
+exclusion. The first three rows use the stated profile counts.
+The counts by type of certificate for these rows are given jointly
+in the next line.
+\[
+\begin{array}{lrrrr}
+\toprule
+\text{centers and condition}&\text{profiles}&\text{strict}&\text{diamond}&
+ \text{after Lemma~\ref{change}}\\
+\midrule
+ 5,5\text{ adjacent} &4&&&\\
+ 5,5\text{ nonadjacent}&119&&&\\
+ 5,7&189&&&\\
+\text{combined}&312&69&0&243\\
+ 5,8,\ \lambda=4 &121&118&3&0\\
+ 5,7,7&4&3&1&0\\
+\bottomrule
+\end{array}
+\]
+
+For adjacent small centers $v,w$ there are four common neighbors
+inducing a clique or a clique minus an edge when $\lambda(vw)=4$.
+When $\lambda(vw)=3$, the three common neighbors are pairwise
+adjacent and the remaining neighbor on each side sees all three.
+We test both possibilities for the edge between those two remaining
+vertices. This gives part~1.
+
+For two nonadjacent small vertices, identify their neighbor sets in
+$r$ vertices. Each five-set lacks at most one edge, and a missing
+common pair must be missing on both sides. Up to symmetry it suffices
+to specify how many common endpoints each missing edge has and whether
+the two missing edges share an endpoint. Indeed the common vertices
+may be permuted together, and the exclusive ones separately on each
+side. For $r=5,4$ this gives two and five cases, respectively.
+For $r=3$ we require at least one missing edge, giving seven cases.
+We use all sixteen assignments of the four edges between the two
+exclusive pairs in each of these seven cases. At overlaps four and
+five direct strict certificates suffice, without specifying any
+remaining cross edges. This proves part~2.
+
+For $v$ small and $d(w)=7$ or $8$ with $\lambda(vw)=4$, write
+$A$ for the set of four common neighbors. The graph on $A$ is
+complete or lacks one edge. Try every choice of edges among the
+other $d(w)-5$ neighbors of $w$ and between them and $A$.
+We identify choices under permutations of the extra vertices and
+permutations of $A$ preserving its graph. We discard links of $w$
+with a vertex of degree below two or with a witness contradicting
+Lemma~\ref{link}. The respective counts for the two graphs on $A$
+are $14,31$ at degree seven and $34,87$ at degree eight. All are
+excluded.
+
+Next let $d(w)=7$ and $\lambda(vw)=3$. The common triangle $A$ has
+one further neighbor of $v$ complete to it. Vary all twelve edges
+within and from the three exclusive neighbors of $w$ to $A$.
+Use the same degree and matching filters and the permutations of
+each triple. Apart from the case in which the six vertices form a
+clique, eighteen choices remain. Each has eight assignments of the edges
+between opposite exclusive sets. This accounts for the remaining
+$144$ profiles in the row for $5,7$.
+
+Finally, if an incomplete $v$ has two degree-seven neighbors $w,d$,
+these are the nonadjacent pair in its link. Let $A$ be their three
+common neighbors in that link. The other three neighbors of each of
+$w,d$ complete a $K_6$ together with $A$. The two extra triples
+may intersect in zero, one, two or three vertices. These four
+three-center profiles are checked explicitly in \texttt{check\_577}.
+Edges between the disjoint parts of the extra triples may be left
+unspecified. The diamond certificate at intersection zero uses a
+missing edge deleted by the packing.
+\end{proof}
+
+\subsection{A restriction at degree nine}\label{sec:ninefive}
+
+\begin{lemma}\label{lem:ninefive}
+Suppose $v$ has degree five, $w$ has degree nine, and $\lambda(vw)=4$.
+Then the link of $v$ is complete, and $v$ is the unique small neighbor of $w$ joined to $w$ by an edge of multiplicity four. Moreover no vertex
+$y\in N_H(w)\setminus (N_H(v)\cup\{v\})$ of degree seven satisfies
+$\lambda(wy)\ge4$.
+\end{lemma}
+
+\begin{proof}
+Write $A=\{a,b,c,d\}=N_H(w)\cap N_H(v)$ and
+$B=\{r,s,t,u\}=N_H(w)\setminus(A\cup\{v\})$.
+By the degree-five restriction the graph on $A$ is complete or misses
+just $ab$, and $N_H(v)=A\cup\{w\}$. This leaves $22$ unspecified
+adjacencies in the profile, the $16$ between $A$ and $B$ and the six
+within $B$. To reproduce the calculation use
+\begin{verbatim}
+c++ -std=c++17 -O3 reduce_59gen.cpp -o reduce_59gen
+./reduce_59gen > reduce_59.inputs
+python3 reduce_59_all.py
+\end{verbatim}
+The verifier reads \texttt{reduce\_59\_all.certs} in the same directory.
+
+The generator visits the binary strings of length $22$ in increasing
+numerical order, marking as visited the orbit of each new representative
+under permutations of $B$ and permutations of $A$ preserving its graph.
+It rejects links at $w$ with a vertex of degree less than two, a pair
+of adjacent vertices of degree two on a triangle, or a matching whose
+deletion leaves a vertex cover of size at most the matching. For this
+last test the generator tries all candidate vertex covers. The edges
+induced by its complement must form a matching, which must extend to a
+matching of at least the size of the candidate. The maximum number of
+additional edges is computed on the vertices outside this forced matching
+by the recurrence leaving the first available vertex unmatched or
+matching it in each possible way. The resulting counts are
+\[
+\begin{array}{c|rr}
+ & A\text{ complete}& A\text{ missing }ab\\ \hline
+ \text{orbit representatives}&12584&56384\\
+ \text{after degree tests}&9357&43161\\
+ \text{after matching test}&5623&24543\\ \hline
+ \text{strict certificates}&134&5955\\
+ \text{diamond certificates}&5467&18588\\
+ \text{remaining}&22&0
+\end{array}
+\]
+Here the centers are $v,w$. Each certificate deletes the edges at the
+centers and all packed edges, pays every packed edge off the centers
+and meets every triangle through a center. A strict certificate uses
+fewer than twice the number of packed triangles. A diamond certificate
+uses exactly twice that number and exhibits two residual triangles
+sharing an edge with nonadjacent tips. This is impossible in the
+classified residual forced by equality. In particular only the complete
+case remains.
+
+In the $22$ remaining profiles, another small neighbor $u$ of $w$
+with $\lambda(uw)=4$ must itself be complete by what we have just
+proved. Thus $u\in B$ by Lemma~\ref{smalldegree}, and its five
+neighbors are known from the profile and form a clique. The verifier
+checks that every such candidate has at least four common neighbors
+with $v$, contradicting Lemma~\ref{smalldegree}.
+
+In each of the $22$ remaining profiles try every $y\in B$ with
+$4\le\lambda(wy)\le6$, supposing that $y$ has degree seven.
+These are exactly the possibilities needed, since all common neighbors
+of $w,y$ lie in the profile. Use the three centers $v,w,y$.
+The $6-\lambda(wy)$ edges from $y$ outside the profile are deleted
+and paid for separately. This covers every lost triangle through $y$
+that was not specified. Of the $54$ cases, $23$ have strict certificates
+and $29$ have diamond certificates.
+
+In both cases left, $y=r$ and $\lambda(wr)=4$. Denote its two outside
+neighbors by $j,k$. Specify the possible edge $jk$ and the eight
+adjacencies from $\{j,k\}$ to $N_H(r)\cap N_H(w)$. This fixes the
+entire link at $r$. Reject a profile if $j$ or $k$ has degree less
+than two in that link or if it admits the endpoint-local matching
+reduction. The latter is tested by enumerating all nonempty matchings
+and candidate covers of their size on the link. Of the $201$ profiles
+left, one has a strict certificate and $200$ have diamond certificates.
+No unspecified edge can occur in a triangle through a center, and the
+residual diamonds avoid $j,k$, so their missing edges are certified.
+This proves the lemma.
+\end{proof}
+\section{Charging degree-seven vertices to high neighbors}\label{charge}
+
+We now give the finite argument responsible for the density threshold.
+Its purpose is to distribute one unit from every degree-seven vertex
+among its high neighbors. To keep receipts at degree eight small, the
+rule favors recipients of degree at least nine, with a cap on each
+individual payment.
+
+\subsection{Adjacent vertices of degree seven}
+
+For this calculation the two centers $v,w$ are adjacent vertices of
+degree seven. Their common neighbors form a set $A$ of size
+$d=\lambda(vw)$. We call the neighbors of $v$ other than $w$ and $A$
+the exclusive neighbors of $v$, and use the same convention at $w$.
+
+\begin{lemma}\label{pair}
+An edge joining two vertices of degree seven has multiplicity at
+most four. The verifier retains a list of $24$ possible profiles at
+multiplicity four. In each such profile at least three common
+neighbors already have degree at least eight in the specified edges.
+\end{lemma}
+\begin{proof}
+Take the $109$ seven-links of Section~\ref{verify}, with all choices
+of a distinguished vertex, called the root. At $v$ the root represents
+$w$, and conversely. Identify the neighborhoods of the two roots by
+any bijection preserving their induced graphs. This gives all profiles,
+with only the edges between opposite exclusive sets unspecified.
+The verifier chooses one labeling of the common graph on $A$,
+permutes exclusive vertices independently, and uses the simultaneous
+permutations of $A$ preserving its graph. It may fix one embedding
+on the first side, since all embeddings on the other side are tried.
+It also identifies profiles obtained by interchanging the centers.
+
+The counts for $d=4,5,6$ are $2917,831,41$, respectively. Of the
+$3789$ profiles, $3335$ have strict certificates and $423$ have
+diamond certificates. Seven more have strict certificates after
+Lemma~\ref{change}. For these seven the edges to which that lemma
+is applied have both endpoints in $A$. Adjacency from either endpoint
+to every recorded vertex is thus known. The remaining $24$ cases
+are obtained by taking the set difference in \texttt{possible\_roots},
+which also verifies the assertions on their degrees.
+\end{proof}
+
+We need one further observation about this list.
+Suppose that on one side of a retained pair the link consists of
+four vertices $A$ and an independent triple $D$, with every edge
+between $A$ and $D$ present and the root in $D$. Suppose also that
+the graph on $A$ occurs in the following list.
+\begin{enumerate}
+\item a triangle and an isolated vertex,
+\item a triangle with a pendant edge,
+\item a $4$-cycle.
+\end{enumerate}
+The same form, with the same $A$, is then required on the other
+side of the pair. This is checked on both orientations of all $24$
+profiles by \texttt{split\_shape}. The three possible degree sequences
+on $A$ are $(0,2,2,2)$, $(1,2,2,3)$ and $(2,2,2,2)$.
+
+\begin{lemma}\label{triple}
+In a seven-link of this form the independent triple cannot contain
+two vertices of degree seven in $H$.
+\end{lemma}
+\begin{proof}
+Let the center be $v$, the two indicated vertices $w,x$ and the
+remaining member of $D$ be $u$. The observation applies at the edges
+$vw$ and $vx$. The two exclusive neighbors of $w$ and the two of
+$x$ outside $N_H[v]$ are each independent pairs, complete to $A$.
+Their intersection has size zero, one or two. Together with the three
+choices for the graph on $A$, this gives nine profiles with centers
+$v,w,x$. Eight have strict certificates, and the ninth has a diamond
+certificate. Its missing edge is the pair of exclusive neighbors of
+one center and hence is known to be absent. No assumption on other
+unspecified edges is needed.
+\end{proof}
+
+\subsection{Eligible recipients}
+
+Let $y$ have degree seven. If $y$ has a small neighbor, its other six
+neighbors are a clique by Lemma~\ref{smalldegree}. Every vertex in
+this clique has degree at least six in $H$, and none has degree
+seven, since it would share at least five common neighbors with $y$,
+contrary to Lemma~\ref{pair}. Thus all six are high. We take these
+six as the set $B(y)$ of eligible recipients.
+
+Otherwise the neighbors of $y$ have degree seven or are high. Mark
+the high ones in $L_y$, writing $M_y$ for the marked set, and put
+\begin{equation}\label{eligible}
+ B(y)=\{x\in M_y:\ d_{L_y}(x)\ge4,\quad
+                     |N_{L_y}(x)\cap M_y|\ge2\}.
+\end{equation}
+In both cases a recipient $x$ has $\lambda(xy)\ge4$ and sees at
+least two other high neighbors of $y$.
+
+\begin{lemma}\label{recipients}
+For every vertex $y$ of degree seven we have $|B(y)|\ge4$.
+\end{lemma}
+\begin{proof}
+It remains to treat the case with no small neighbor. Of the $109$
+candidate seven-links, $33$ can be excluded by using $y$ as the
+only center and the link vertices as terminals. There are $18$ diamond
+certificates and $15$ strict certificates using Lemma~\ref{change}.
+
+In every remaining link try every marking. For each unmarked position
+$r$ with link degree at least four we require that degree to be four,
+and that the entire marked link rooted at $r$ agree with one side
+of a retained profile of Lemma~\ref{pair}. For this test, use both
+orientations of each retained pair and mark the common positions
+already of degree at least eight in the profile. Any additional
+positions except the root may be marked. This is a necessary test
+because the unmarked positions represent vertices of degree seven.
+We apply Lemma~\ref{triple} as a further exclusion.
+
+The verifier compares marked graphs by matching the root flag, mark
+and degree, and trying all permutations within the resulting classes.
+The numbers of surviving markings, counting equivalent markings
+on a fixed labeled representative separately, are
+\[
+\begin{array}{c|rrrr}
+ |B(y)|&4&5&6&7\\ \hline
+ \text{markings}&12&95&84&26 .
+\end{array}
+\]
+There is also a useful property when $|B(y)|=4$. In each of the
+twelve markings there is an unmarked position $z$ of link degree
+four whose neighbors in $L_y$ are exactly $B(y)$, and $B(y)$
+induces a graph of minimum degree at least two. This is checked in
+\texttt{seven\_colors}. The verifier \texttt{possible\_roots} checks
+on the $24$ profiles of Lemma~\ref{pair} that if the four common
+neighbors induce a graph of minimum degree two or more, each has
+degree at least four in both links. Therefore $B(y)\subseteq B(z)$,
+since these four high vertices each see two others in the set.
+Here $z$ cannot have a small neighbor, by the description of that case
+preceding~\eqref{eligible}.
+\end{proof}
+
+\subsection{The payment rule}
+
+For $b=|B(y)|$, let $m$ be the number of its members of degree
+at least nine. If $m\ge4$, pay $1/m$ to each of these $m$ vertices.
+For $m<4$, pay $1/4$ to each of the $m$ vertices and divide the
+remaining amount equally among the $b-m$ recipients of degree eight.
+All payments are nonnegative, total one at $y$, and individually
+at most $1/4$. In particular a recipient of degree eight receives at
+most
+\begin{equation}\label{tariff}
+    q_b(m)=
+    \begin{cases}
+      (4-m)/(4(b-m)), & 0\le m<4,\\
+      0, & m\ge4.
+    \end{cases}
+\end{equation}
+This is nonincreasing in $m$ for $b\ge4$, and $q_b(0)=1/b$.
+
+Write $z(x)$ for the sum of payments received by a high vertex $x$.
+A \emph{payer} at $x$ is a neighbor making a positive payment to $x$.
+Call a vertex \emph{large} if its degree is at least nine and
+\emph{rich} if it has at least ten nonsmall neighbors. Every rich
+vertex is large.
+
+\begin{lemma}\label{eightnine}
+If $x$ has degree eight, then $z(x)\le 1/3$, and if $z(x)>1/4$ then
+$x$ has a rich neighbor. If $z(x)>1/5$ at degree eight, then $x$
+has a large neighbor. If $x$ has degree nine, then at most six
+neighbors pay $x$, and if there are six then $x$ has a rich neighbor.
+If $x$ has degree nine with five payers and four degree-eight
+neighbors, then at least one of those four neighbors receives
+at most $1/5$.
+\end{lemma}
+\begin{proof}
+We first describe the compatibility test in the verifier. Fix a link
+$E=L_x$ and a position $y$ of degree seven in $H$. On the other side
+take a seven-link $F=L_y$ with distinguished position $x$.
+For $d(x)=8$, mark in $E$ all positions that do \emph{not} have degree
+seven in $H$. This may include small vertices, but no small vertex
+can be a common neighbor of $x$ and $y$. Indeed the two edges to a
+small common neighbor would each have multiplicity three by
+Lemma~\ref{smalldegree}. Their endpoints in the small link are the
+two nonadjacent positions, contrary to $xy\in E(H)$.
+
+The possibilities on the $F$ side are therefore the following.
+\begin{itemize}
+\item Use the marked seven-links in the proof of
+Lemma~\ref{recipients}, with any marked position as root.
+\item If $y$ has a small neighbor, use the link consisting of a
+$K_6$ of marked positions and a seventh vertex adjacent to exactly
+three of them. The root is one of the other three marked positions.
+They are equivalent under permutations of the six.
+\end{itemize}
+For degree eight, the initial upper bound for a payment at the
+root is $1/b$ if the root is eligible, and zero otherwise. For degree
+nine we test only eligibility and use the same
+compatibility test only when every neighbor of $x$ has degree at
+least seven and at least five neighbors make payments. A paying
+neighbor cannot then have a small neighbor of its own, since the
+resulting $K_6$ in its link would give $x$ at least five high
+neighbors. It suffices to keep the displayed possibilities as a
+superset for the test of eligibility at degree nine.
+
+The common positions $A$ are the neighbors of $y$ in $E$, or
+equivalently of $x$ in $F$. Require the same marked graph on these
+positions. The verifier groups the possible $F$ by this marked graph.
+For a full pairing it uses every mark-preserving isomorphism between
+the two copies of that graph. No other identifications are possible,
+since all other neighbors on either side are exclusive. Write $P$
+for the union of the specified edges in the resulting profile, with
+centers $x,y$. If a degree-seven neighbor of $x$ already has degree
+greater than seven in $P$, discard the pairing. Also discard it if
+two adjacent degree-seven neighbors of $x$ have at least five common
+neighbors in $P$, by Lemma~\ref{pair}. Finally, a strict or diamond
+certificate in the data excludes the corresponding profile.
+For this last step an exact match of the labeled edge set suffices.
+An omitted symmetry can only leave more possibilities.
+
+\medskip
+\noindent\emph{Degree eight.}
+We first handle the possibility of a single payment larger than
+$1/5$ at $x$. Its source $y$ must have $|B(y)|=4$ and the payment
+is $1/4$. Suppose $x$ has no large neighbor. Take $z$ as in the
+proof of Lemma~\ref{recipients}, with $B(y)\subseteq B(z)$.
+Then $x$ and two of its neighbors in $B(y)$ have degree eight, so
+at most three of the at most six members of $B(z)$ are large. Thus
+$z$ pays $x$ also. Consequently, if $x$ has no large neighbor, to
+prove $z(x)\le1/5$ we need consider only the case of two or more
+positive payments.
+
+Use the $514$ links from Section~\ref{verify}. With fewer than two
+marked positions, there are no payments. With seven or more marked
+positions, at most one vertex pays. For each other marking use the
+following steps.
+\begin{enumerate}
+\item Every unmarked position has link degree at most six. For any
+two adjacent unmarked positions there are at most three common
+neighbors within the link, by Lemma~\ref{pair}, since $x$ is also
+common. A paying position must have link degree at least four and
+at least two marked neighbors. If at most one position passes these two tests, stop.
+\item Require a compatible marked graph on $A$ at each unmarked
+position. Sum the largest initial upper bounds for the respective
+positions. A sum of at most $1/4$ suffices,
+since then at most one initial bound can be positive, each positive
+initial bound being at least $1/7$.
+\item Otherwise, for each unmarked position of link degree at least
+four use the full pairings above. If none remain for some position,
+the marking is impossible. For a remaining pairing let $A^+$ be the
+vertices of $A$ of degree at least eight in $P$. Count those
+$u\in A^+$ that have degree at least nine in $P$, at least four
+neighbors in $F$, and at least one neighbor in $A^+$.
+Each counted vertex belongs to $B(y)$. In $F$ it sees $x$ and at least three
+other vertices, among which at least one is high. In the case of a
+small neighbor all six high positions are eligible anyway.
+Hence the count is a lower bound for $m$. Use it in~\eqref{tariff}
+to bound the payment to $x$ if eligible, with zero for ineligible
+positions.
+\item Sum the largest resulting bounds, one per unmarked position.
+Positions of degree less than four contribute zero. Taking the
+maxima separately is valid because any actual simultaneous realization
+uses one of the possibilities at each position.
+\end{enumerate}
+We compute a second upper bound conditional on $x$ having no rich
+neighbor. Under this assumption the following additional discard is
+valid. If the minimum degree of $E$ is at least four, then $x$ has
+no small neighbor by Lemma~\ref{smalldegree}. If, in addition, $F$
+represents a vertex $y$ without a small neighbor, every vertex of
+the paired profile is nonsmall. We may discard the pairing if a
+neighbor of $x$ already has ten neighbors in that profile.
+
+Similarly, under the stronger assumption that $x$ has no large
+neighbor, we may discard every pairing with a neighbor of $x$ of
+known degree at least nine.
+
+The functions \texttt{tariffs}, \texttt{join} and \texttt{check\_eight}
+perform these steps. There are $5148$ marked links
+reaching step~3. Of these, $5068$ are eliminated because
+there is no pairing at some position. For all $80$
+remaining markings the sum is at most $1/3$.
+The profile data for this check contain $1169$ strict
+and $18779$ diamond certificates.
+For the second bound, all but $3$ of these markings
+are excluded or have sum at most $1/4$. In each exception the
+unmarked positions are two vertices $y,z$ and $E$ is complete
+except for $yz$ and possibly one more missing edge, say $yh$.
+
+With no large neighbor, all markings but one are
+excluded or have sum at most $1/5$. The lone exception also occurs
+in the previous list and lacks only $yz$.
+
+If only $yz$ is absent, the six other positions in $E$ are all high.
+Should one have degree at least nine, we get $b=7$ and $m\ge1$
+for both $y,z$, giving total payment at most $2q_7(1)=1/4$.
+Otherwise the graph on $N_H[x]$ has all vertex degrees saturated and
+forms a component $K_9-yz$ of $H$. Such a graph has a cover of
+size at most $16$ from a bipartition into parts of sizes four and
+five. It also has eleven edge-disjoint triangles. Label the vertices
+by the nine points of the affine plane over the field of order three.
+Its twelve lines are triples partitioning the pairs, so discard the
+line through $y,z$. This contradicts Lemma~\ref{first}.
+
+If $yh$ is also absent, let $A$ consist of the five positions
+other than $y,z,h$. In $H$, the vertex $y$ has one further neighbor
+outside $N_H[x]$. This neighbor must see at least two members of
+$A$ by the multiplicity bound, as it cannot see $x$. Each such
+member now has degree at least nine, with eight known neighbors in
+$N_H[x]$. These members belong to both $B(y)$ and $B(z)$.
+Indeed $A\cup\{x\}$ spans a clique of high vertices and consists of
+neighbors of both $y$ and $z$. Thus both payments to $x$ are at
+most $q_6(2)=1/8$, as required.
+
+\medskip
+\noindent\emph{Degree nine.}
+Suppose at least seven positions pay. A payer sees at least
+two high neighbors of $x$. Hence exactly seven positions pay, all
+of degree seven, and the remaining two are high. Each of those two
+is adjacent to all seven payers. The graph induced by the payers
+has all degrees from two to four, since their link degrees are from
+four to six. Two adjacent payers have at most one common neighbor
+among the payers by Lemma~\ref{pair}, since they already have $x$
+and the two high vertices in common.
+
+Use every graph on seven vertices passing these tests, with the
+edge between the two high positions either present or absent. At
+each payer use the same pairings as above, requiring eligibility
+of the root in the seven-link. There are eight cases in which
+every payer has at least one possible pairing before applying the
+local certificates. In each case some payer has all its pairings
+excluded. The function \texttt{check\_nine} verifies this using a
+list with one strict and $64$ diamond certificates.
+
+Now suppose there are six payers at $x$ and $x$ has no rich neighbor.
+Then $x$ has no small neighbor. Indeed one joined by an edge of
+multiplicity four would be complete by Lemma~\ref{lem:ninefive},
+giving four high common neighbors, and one joined by an edge of
+multiplicity three gives three high common neighbors by
+Lemma~\ref{smalldegree}. Either leaves at most five possible payers.
+Each profile formed from the links of $x$ and a payer thus consists
+of nonsmall vertices. We discard the profile if some neighbor of
+$x$ has ten or more known neighbors.
+
+We give details of the verification in \texttt{check\_six\_payers}.
+There are two cases.
+\begin{enumerate}
+\item If three neighbors of $x$ are high, take each of the $156$
+graphs up to isomorphism on the six paying positions and each
+of the four graphs on three high positions. Each payer sees at
+least two high positions. Encode its choice by the omitted position
+or a symbol for no omission. Try all words of length six, identifying
+them only under permutations of the high positions preserving their
+graph.
+\item If two neighbors are high, start with every graph on seven
+vertices and distinguish the nonpaying position in all ways. Both
+high positions see every payer. Try both possibilities for their
+mutual edge and zero, one or two edges to the nonpaying position.
+\end{enumerate}
+Apply the minimum link degree bound of two. Every payer must have
+degree four through six in this link and every degree-seven position
+has link degree at most six. For two adjacent degree-seven positions
+at most three common positions are possible. In the first case, if
+there are three, at least two must be high by Lemma~\ref{pair},
+since $x$ supplies just one additional high common neighbor.
+Require the root to be eligible at every payer. The counts below
+list the choices after the degree and common-position tests,
+after the marked graph test, and after requiring at least one
+remaining pairing at each payer.
+\[
+\begin{array}{c|rrr}
+\text{high positions}&\text{initial tests}&\text{marked graph}&
+ \text{pairings}\\\hline
+ 3&81348&138&3\\
+ 2&3098&88&0
+\end{array}
+\]
+In each of the three cases left there is a payer whose pairings
+are all excluded by the four diamond certificates in family
+\texttt{end}. This proves the assertion about six payers.
+
+Finally suppose $x$ has five paying neighbors, forming a set $P$,
+and four neighbors of degree eight, forming a set $U$.
+Suppose $z(h)>1/5$ for all $h\in U$. Every such $h$ occurs among
+the $80$ markings retained in the degree-eight calculation.
+Indeed, if there is just one positive payment, the case
+$|B(y)|=4$ considered above gives a second degree-seven neighbor
+at which $h$ is eligible, even if the second payment is zero.
+Thus in all cases at least two initial bounds are positive,
+their sum is at least $2/7$, and no early cutoff applies.
+
+We use one more test on the $80$ markings. For each one with
+total upper bound greater than $1/5$, let $M$ be its marked set
+and take each $u\in M$ with at most three neighbors in $M$.
+In the link under consideration write $A_i$ for the neighbors
+of a position $i$. Then $C=A_u\setminus M$ has size at most three.
+When it has size three the test gives
+\[
+                    \sum_{i\in C}(1+|A_i\cap A_u\cap M|)\ge9.
+\]
+The verifier \texttt{check\_eight} tests these conditions directly.
+There are $18$ choices of marking and position passing the conditions
+on $u$, of which two have $|C|=3$, with sums $9$ and $10$.
+
+For each $h\in U$ apply this test in $L_h$ with $u=x$.
+The marked common neighbors belong to $U\setminus\{h\}$, so
+the test applies. Hence $h$ has at most three neighbors in $P$,
+giving at most twelve edges between $P$ and $U$. Each payer
+in $P$ sees at least two members of $U$ by eligibility at $x$
+in its own link. There are thus at least ten such edges and
+some $h$ has three neighbors in $P$. For this $h$ the displayed
+sum counts a subset of the edges between those three neighbors
+and $U$, counting the three edges to $h$ as well. The remaining
+two payers give at least four more edges, for a total of at least
+thirteen. This contradiction proves the last assertion.
+
+\end{proof}
+
+\subsection{A configuration at degree ten}
+
+\begin{lemma}\label{specialten}
+Suppose $x$ has degree ten and is joined to two incomplete small
+neighbors $v,w$ by edges of multiplicity four. Then $x$ has at most
+one neighbor of degree seven. If it has one, every degree-eight
+neighbor of $x$ is adjacent to at least three large vertices.
+\end{lemma}
+\begin{proof}
+Write $A_u=N_H(u)\cap N_H(x)$ for $u=v,w$. These four-sets lie
+among the eight other neighbors of $x$ and have at most one common
+element by Lemma~\ref{smalldegree}. Each consists of at least three
+high vertices and possibly one vertex of degree seven. Each contains
+two \emph{anchors} of $u$, by which we mean the two neighbors other
+than $x$ incident to $u$ by an edge of multiplicity four.
+Both anchors are large by Lemma~\ref{smalldegree}. The other two vertices of $A_u$ form its
+nonadjacent pair, and each sees $x$ and both anchors. In particular,
+any degree-eight vertex in $A_v\cup A_w$ has the three large neighbors
+in the assertion.
+
+If neither set contains a degree-seven vertex, then a degree-seven
+neighbor of $x$ can only occupy the one possible remaining position,
+since the union of the two sets has size at least seven.
+This proves both assertions in this case.
+
+Otherwise let $y\in A_v$ have degree seven, and let $e$ be its
+nonneighbor in $A_v$. Write $a,b$ for the anchors of $v$.
+The six neighbors of $y$ other than $v$ are a clique of high vertices
+containing $x,a,b$. Write $J$ for the five members other than $x$.
+Then $e$ is high and outside $J$, so $x$ has at least six high
+neighbors. Each degree-eight vertex in $J$ sees $x,a,b$.
+
+We first exclude the case in which $A_w$ consists of high vertices
+and is contained in $J\cup\{e\}$. The missing pair of $A_w$ must
+involve $e$ since $J$ is a clique. Thus $A_w$ avoids $a,b$ and we
+may write $J=\{a,b,c,d,f\}$, with $A_w=\{c,d,e,f\}$ missing $ef$.
+For the centers $v,w,y$ pack
+\[
+                     aby,\ axv,\ bev,\ cfy,\ cxw,\ dfw,\ dxy
+\]
+and pay
+\[
+             ab,ae,ax,ay,be,by,cd,cf,cx,df,dx,ew,fx,xv.
+\]
+The packed terminal edges are paid and every triangle through these
+centers is met. On deleting all incident and packed edges, $acd$
+and $bcd$ remain with $ab$ absent. This is a diamond certificate.
+
+It follows that if $A_w$ consists of high vertices, at least one
+lies outside $J\cup\{e\}$. Thus all eight available positions at
+$x$ are accounted for by $y$, $J$, $e$, and a member of $A_w$.
+Both conclusions follow.
+
+It remains to rule out $z\in A_w$ of degree seven. Then $z\ne y$,
+since $y$ has only one small neighbor. There are exactly six high
+neighbors of $x$, namely $Q=J\cup\{e\}$. Write $r$ for the
+nonneighbor of $z$ in $A_w$ and $p,q$ for the anchors of $w$.
+The five members of $Q\setminus\{r\}$ are a clique of neighbors of
+$z$. Since $A_v,A_w$ meet in at most one position, up to symmetry
+the two triples $\{e,a,b\},\{r,p,q\}$ are disjoint, share the
+nonanchor, share an anchor, or share a vertex that is an anchor in
+just one of the two triples. In the last case we may interchange
+the two small vertices, so the common member is $e$. With
+$Q=\{a,b,c,d,e,f\}$ we may take
+\[
+          (r,p,q)=(f,c,d),\ (e,c,d),\ (f,a,c),\ (f,e,c)
+\]
+respectively. To reproduce the profiles, let $K[S]$ denote a complete
+graph on $S$ and take the union of
+\[
+\begin{array}{ll}
+ K[\{x,v,y,a,b,e\}]-ye,&K[\{x,w,z,p,q,r\}]-zr,\\
+ K[\{x,y\}\cup (Q\setminus\{e\})],&
+ K[\{x,z\}\cup (Q\setminus\{r\})].
+\end{array}
+\]
+Only the status of $ef$ may remain unspecified. For $r=e$ this
+is the edge from the shared position to the extra member $f$ of
+$Q$, and otherwise all other pairs of high vertices are determined
+by the two cliques. In the last case $ef$ is present. This gives
+seven profiles, each with a diamond certificate for the centers
+$v,w,y$. Family \texttt{Y} checks these seven and the earlier
+single profile, all on fully specified vertex sets.
+\end{proof}
+
+\section{Discharging and the proof of Theorem~\ref{main}}\label{disch}
+
+We now redistribute some of the payments at degrees eight and nine.
+\begin{enumerate}
+\item A vertex $x$ of degree eight with $z(x)>1/5$ transfers
+$z(x)-1/5$ to other vertices. If $z(x)>1/4$, choose one rich
+neighbor and send it the whole excess. Otherwise divide the
+excess equally among all large neighbors. Both choices are possible
+by Lemma~\ref{eightnine}. No transfer exceeds $2/15$, and no
+transfer to a vertex that is not rich exceeds $1/20$.
+\item After this operation, a vertex of degree nine holding
+more than $7/5$ transfers its excess above $7/5$ to one rich
+neighbor. We justify this step below.
+\end{enumerate}
+
+Indeed, each neighbor of a degree-nine vertex $x$ sends it at most
+$1/4$ as a payer of degree seven, or at most $1/20$ as a vertex
+of degree eight. With at most four payers $x$ therefore holds at
+most $1+5/20<7/5$. With five payers and at most three degree-eight
+neighbors the bound is $5/4+3/20=7/5$. With five payers
+and four degree-eight neighbors, at least one of the latter makes
+no transfer by Lemma~\ref{eightnine}, giving the same bound. With six payers $x$ has a rich neighbor.
+The other two positions send a total of at most $2/20$,
+so the excess is at most $6/4+2/20-7/5=1/5$.
+
+Write $z'(x)$ for the final amount held. Every donor sends at most
+$1/4$ per incident edge, and the sum of all amounts held is the
+number of degree-seven vertices.
+
+For a high vertex $x$ put $d=d_H(x)$. Write $s=s(x)$ for the number
+of complete small neighbors of $x$ and $t=t(x)$ for the number of
+incomplete small neighbors joined to $x$ by edges of multiplicity
+four. Put $r=s+t$. Each complete small vertex is counted five times
+in the numbers $s(x)$, each incomplete one three times in $t(x)$,
+by Lemma~\ref{smalldegree}.
+
+\begin{lemma}\label{localpayment}
+For every high vertex $x$,
+\begin{equation}\label{budget}
+                1+z'(x)+\frac{17s}{25}+\frac{17t}{15}
+                     \le \frac65(d-7).
+\end{equation}
+\end{lemma}
+\begin{proof}
+At degree eight $r=0$ and $z'(x)\le1/5$. At degree nine,
+either $r=0$ and $z'(x)\le7/5$, or $s=1,t=0$ by
+Lemma~\ref{lem:ninefive}. In this last case $z(x)=0$. All four
+common neighbors of $x$ and its complete small neighbor are large
+by Lemma~\ref{smalldegree}, and no other degree-seven neighbor
+can pay by Lemma~\ref{lem:ninefive}. Thus $z'(x)\le4/20$,
+which suffices.
+
+Every high vertex holds at most $(d-r)/4$, since the $r$ counted
+neighbors are small. If $x$ is rich we have $r\le d-10$, so the
+left side of~\eqref{budget} is at most
+\[
+             1+\frac d4+\frac{53r}{60}
+              \le \frac{68d-470}{60}<\frac65(d-7).
+\]
+
+Let $d\ge10$ and assume $x$ is not rich. For $r=0$ the bound
+$1+d/4$ suffices. Suppose $r>0$. Every high neighbor sends at
+most $1/20$ and every large neighbor sends zero. Thus if at least
+$h$ neighbors are high, of which at least $\ell$ are large, then
+\begin{equation}\label{zbound}
+                    z'(x)\le (d-r-h)/4+(h-\ell)/20 .
+\end{equation}
+Here $h,\ell$ may be any valid lower bounds with $\ell\le h$,
+since the right side decreases in both parameters.
+
+We have $2r\le d-1$ by independence of the small vertices and
+Corollary~\ref{hall}. For a counted small vertex $v$ let
+$A_v$ be the four common neighbors of $v,x$. At least three
+are high, and at least two large. All four are large for a
+complete $v$. Two such sets intersect in at most two vertices,
+and at most one if either vertex is incomplete. This follows from
+Lemma~\ref{smalldegree} since $x$ is already common. Every $A_v$
+avoids all the counted small vertices.
+
+For $r=1$ we can use $h=4,\ell=2$. Indeed, if $A_v$ has a neighbor
+of degree seven, the six high neighbors of that vertex form a
+clique containing $x$. Thus $x$ has at least five high neighbors.
+Consequently the left side of~\eqref{budget} is at most
+\[
+       1+\frac{d-5}{4}+\frac{2}{20}+\frac{17}{15}
+               =\frac d4+\frac{59}{60},
+\]
+which suffices. For $r\ge2$ and $t=0$ we have $h=\ell=6$,
+giving the upper bound
+\[
+                 \frac{d-2}{4}+\frac{43r}{100}
+                 \le \frac{93d-143}{200}.
+\]
+This suffices for $d\ge11$. At $d=10$ we have $r\le3$.
+Indeed if $r=4$, the four sets $A_v$ would be four-subsets of a
+six-set with pairwise disjoint two-element complements. For $r\le3$
+the first displayed expression is at most $329/100<18/5$ at $d=10$.
+
+Now suppose $t\ge1$ and $r\ge2$. The union of a set $A_v$
+corresponding to an incomplete vertex and any other counted set
+has at least seven vertices, of which at least five are high.
+Using~\eqref{zbound} with $h=5,\ell=0$ gives an upper bound on
+the left side of~\eqref{budget} of
+\begin{equation}\label{casebound}
+                    \frac d4+\frac{53r}{60}-\frac{34s}{75}.
+\end{equation}
+This suffices for $r=2$ when $d\ge11$.
+If $r\ge3$ and $t\ge2$, take two sets corresponding to incomplete
+vertices and any third counted set. Their union has size at least
+$12-3=9$, so $r\le d-9$. Thus \eqref{casebound} is at most
+$(68d-477)/60$, which suffices. If $r\ge3$ and $t=1$, the union
+of $A_v$ for the incomplete $v$ with two other counted sets has
+size at least $12-1-1-2=8$. Thus $r\le d-8$ and $s\ge2$, so
+\eqref{casebound} is at most $(68d-424)/60-68/75$, again sufficient.
+
+It remains to treat $r=2$ and $d=10$. For $s=t=1$, the two sets
+have at least six high vertices in their union, at least four of
+which are large. By~\eqref{zbound} we obtain
+\[
+                1+\frac24+\frac2{20}+\frac{17}{25}
+                        +\frac{17}{15}<\frac{18}{5}.
+\]
+For $t=2$ at least three neighbors are large, by counting the
+two anchors for each small vertex. If no neighbor has degree
+seven then $z'(x)\le5/20$. Otherwise there is just one neighbor
+of degree seven by Lemma~\ref{specialten}, so $x$ has at most
+four neighbors of degree eight. Each of the latter is adjacent to at least three
+large vertices. By the rule for dividing transfers among large
+vertices, each sends $x$ at most $1/60$, since $x$ is not rich.
+In either case
+\[
+               1+z'(x)+\frac{34}{15}\le
+                    1+\frac14+\frac4{60}+\frac{34}{15}
+                    <\frac{18}{5}.
+\]
+This completes the proof.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+Let $n_5,n_7,n_+$ denote the numbers of small, degree-seven and high
+vertices in $H$. Put $D=\sum_{x\ {\rm high}}(d_H(x)-7)$.
+Summing~\eqref{budget} gives
+\[
+                         n_++n_7+\frac{17}5 n_5\le\frac65D .
+\]
+Consequently $|V(H)|\le\frac65(D-2n_5)$. The sum of the degrees
+is $7|V(H)|+D-2n_5$, so $H$ has average degree at least $47/6$.
+
+It remains to exclude equality in the density estimate.
+Suppose that the average is $47/6$. Then~\eqref{budget} is an
+equality at every high vertex. All bounds in the proof for $d\ge10$
+are strict. In particular there is no rich vertex, so by
+Lemma~\ref{eightnine} no degree-nine vertex has six payers.
+
+\medskip
+\noindent\emph{Degree nine.}
+We use an additional observation about transfers from degree eight.
+Suppose a degree-eight vertex $h$ receives $z(h)>1/5$ and has a
+unique large neighbor, of degree nine. Its marking must be among
+the $80$ retained in Lemma~\ref{eightnine}, by the argument there
+concerning a possible single payment. For every paired profile
+$P$ used at $h$, we can now require
+\[
+                 \sum_{i\in N_H(h)}\max\{0,d_P(i)-8\}\le1 .
+\]
+Here $d_P(i)$ counts only known incident edges. The verifier
+\texttt{check\_eight} finds that among the markings with upper
+bound greater than $1/5$, only one admits a pairing meeting this
+condition at every unmarked position of link degree at least four.
+The link is complete except for the pair between the two degree-seven
+positions. Thus $N_H[h]$ induces $K_9$ minus that pair, with every
+degree saturated except at the degree-nine neighbor. Its one edge to
+the outside is in no triangle, impossible.
+
+Consequently a degree-nine vertex receives at most $1/40$ from any
+given degree-eight neighbor, since a positive transfer to it must
+be divided among at least two large neighbors. A degree-nine vertex
+with $r=0$ therefore holds at most $5/4+4/40<7/5$, and a vertex
+of this degree with $r>0$ already gives a strict bound in
+Lemma~\ref{localpayment}. Thus degree nine cannot occur either.
+Now there are no small vertices, since each would have a large
+neighbor.
+
+\medskip
+\noindent\emph{Degrees seven and eight.}
+There are no transfers and every degree-eight vertex receives
+exactly $1/5$. All positive payments are of the form $1/b\ge1/7$.
+Hence each degree-eight vertex receives from just one payer,
+and every vertex of degree seven has exactly five eligible recipients.
+
+No edge joining two vertices of degree seven can have multiplicity
+four. On each of the $24$ retained profiles of Lemma~\ref{pair}
+take the set $J$ of common neighbors of known degree at least eight.
+The verifier \texttt{possible\_roots} checks that every member has
+at least two neighbors in $J$. Each member has degree at least five
+in both links, since of its eight known neighbors at most the center
+and the two exclusive neighbors of the other center lie outside either
+link. Thus every member is eligible at both centers, which would
+give it two payments.
+
+The last computation is \texttt{check\_closed}. In the seven-link
+list keep the markings with five eligible recipients and all
+unmarked positions of link degree below four. The verifier checks
+that every marked position of link degree at least four is eligible.
+Rooting at every marked position gives $384$ choices and $60$
+isomorphism types of marked graphs on the neighbors of the root.
+
+For each candidate eight-link choose a payer $y$ at a position of
+link degree four through six. Any other degree-seven neighbor must
+occupy a position of link degree below four, since otherwise the
+eight-vertex would be eligible there too. Take all subsets of these
+positions as additional unmarked positions. At each of them require
+one of the $60$ types on its neighbors. Pair the position $y$ with
+all compatible rooted seven-links from this calculation, requiring
+the root to be eligible. Apply the pairing tests of
+Lemma~\ref{eightnine}, including the certificates of family
+\texttt{78}. Discard a pairing if any neighbor of the eight-vertex
+has more than eight known neighbors. There remain $399,268,1$
+distinct labeled profiles at multiplicities $4,5,6$, respectively.
+Family \texttt{close} excludes all $668$, by $155$ strict and $513$
+diamond certificates. This is a contradiction, since average
+degree $47/6$ with only degrees seven and eight requires a vertex
+of degree eight, which must have a payer.
+
+Thus every first failure has average degree strictly greater than
+$47/6$. This excludes a first failure inside a graph with
+$\mad(G)\le47/6$. Classified graphs attain equality by additivity.
+\end{proof}
+
+\section{A strict bound for \texorpdfstring{$K_4$}{K4}-free graphs}\label{sec:kfour}
+
+A triangle-free link permits a reduction at two adjacent vertices
+in which compatibility depends only on subsets of their common
+neighborhood. This allows us to use a separate calculation for each
+rooted link and then compare the resulting lists.
+
+\begin{theorem}\label{thm:kfour}
+Let $G$ be a $K_4$-free graph with at least one triangle. If every
+nonempty subgraph of $G$ has average degree less than $137/13$, then
+\[
+                    \tau(G)\le 2\nu(G)-1.
+\]
+\end{theorem}
+
+\subsection{Reductions}
+
+For this section take an edge-minimal subgraph $H$ of $G$ having a
+triangle and satisfying $\tau(H)\ge 2\nu(H)$, if one exists, and discard
+isolated vertices. Write $k=\nu(H)$. Every proper subgraph containing a
+triangle satisfies the strict inequality. We give the short argument
+for the relevant link condition in this setting to make the proof of
+Theorem~\ref{thm:kfour} independent of the equality analysis for graphs
+containing $K_4$.
+
+We have $k\ge 2$. Indeed, if all triangles meet pairwise in edges,
+they share an edge, since three triangles meeting pairwise in different
+edges would give a $K_4$. Deleting the edges of any triangle $T$ leaves
+a graph of packing number at most $k-1$ and cover number at least
+$2k-3>0$. By minimality both bounds are exact and $\tau(H)=2k$.
+Consequently all three edges of $T$ lie together in a minimum cover.
+Every edge of $H$ lies on a triangle by minimality, and in fact on at
+least two. Otherwise one of the three edges in such a cover would be
+redundant.
+
+Let $L_v$ denote the link of $v$, the graph induced by $N_H(v)$.
+It is triangle-free with minimum degree at least two. For every nonempty
+matching $M$ in $L_v$, more than $|M|$ vertices are needed to cover the
+edges of $L_v-M$ incident to $V(M)$. Otherwise delete $M$ and all edges
+from $v$ to $V(M)$. The lost triangles can be covered by $M$ and the
+edges from $v$ to the asserted vertex cover. The $|M|$ triangles on $M$
+through $v$ extend every packing in the residual graph. This graph still
+has a triangle. To see this, take an edge $xy$ of $L_v$ outside $M$.
+A triangle containing $xy$ other than $vxy$ survives, since a second
+edge of the link in it would give a triangle in $L_v$. Strictness in the
+residual graph now gives a contradiction.
+
+It follows that for every nonempty independent set $X$ in a link $L$,
+\begin{equation}\label{eq:kfour-expand}
+                         |N_L(X)|>|X|.
+\end{equation}
+Indeed, an inclusion-minimal violation would have at least two vertices
+and a neighborhood of the same size. By Hall's theorem we could match
+it onto its neighborhood, which covers all edges touching the matched
+vertices.
+
+Now let $v,u$ be adjacent and put $Z=N_H(v)\cap N_H(u)$. This set is
+independent. Consider $L_v$ rooted at $u$. An \emph{option} consists of
+a matching $M$ of $L_v-u$ and a vertex cover $C$ of $(L_v-u)-M$,
+with one of the following designations.
+\begin{itemize}
+\item An ordinary option requires $|C|\le |M|$.
+\item An option specifying $w\in Z$ requires $w\notin V(M)$ and
+$|C|\le |M|+1$.
+\end{itemize}
+Its \emph{missed set} is $Z\setminus C$. Call it \emph{safe} if some
+edge of $(L_v-u)-M$ has both endpoints outside $Z$.
+
+\begin{lemma}\label{lem:kfour-pair}
+There are no options at $L_v$ rooted at $u$ and $L_u$ rooted at $v$
+with disjoint missed sets such that at least one is safe and either
+both are ordinary or both specify the same vertex.
+\end{lemma}
+\begin{proof}
+Delete all edges incident to either center and both matchings.
+Take the triangles on the matching edges at their respective centers.
+A shared matching edge would lie within $Z$, which is independent.
+The two sets of triangles are therefore edge-disjoint, and when both
+options specify $w$ we may also take $uvw$. All lost triangles are met
+by paying the matching edges and the edges from each center to its own
+vertex cover. In particular every triangle on $uv$ is met by disjointness
+of the missed sets. The cost is at most twice the number of triangles
+taken.
+
+Suppose an edge $xy$ witnesses safety on the $v$ side. A triangle on
+$xy$ other than $vxy$ survives. It avoids $u$, uses no edge of the
+$v$-matching by triangle-freeness of $L_v$, and uses no edge of the
+$u$-matching since neither $x$ nor $y$ belongs to $N_H(u)$. Strictness
+in the residual graph gives the contradiction.
+\end{proof}
+
+\subsection{Link calculations}
+
+The finite calculations here can be reproduced by the following commands
+in the directory containing the source files. Use Python with
+\texttt{int.bit\_count} and assertions enabled.
+\begin{verbatim}
+c++ -std=c++17 -O3 reduce_jointgen.cpp -o reduce_jointgen
+./reduce_jointgen 11 > reduce_jointgen.log
+python3 reduce_density137.py
+\end{verbatim}
+
+For a triangle-free graph of minimum degree at least two discard it if
+it has a matching $M$ such that $L-M$ has a vertex cover of size at most
+$|M|$, where $L$ is the graph under consideration. This is justified by
+the single-link condition. The numbers of unlabeled triangle-free graphs,
+of those with minimum degree at least two, and of those remaining after
+the matching test are as follows.
+\[
+\begin{array}{c|rrrrrrrrrrr}
+ d &1&2&3&4&5&6&7&8&9&10&11\\ \hline
+ \text{all}&1&2&3&7&14&38&107&410&1897&12172&105071\\
+ \delta\ge2&0&0&0&1&2&6&17&83&438&3494&36569\\
+ \text{remaining}&0&0&0&0&0&0&0&0&4&2&210
+\end{array}
+\]
+
+For completeness, the generator proceeds by adding a vertex of minimum
+degree. Its neighbors must form an independent set in the old graph.
+The code tries every such set, requiring the final degree of every old
+vertex to be at least the size of the set. Removing a minimum-degree
+vertex proves completeness by induction. The program relabels each
+output by refining a partition using counts of neighbors in its cells
+and splitting off individual vertices in nonsingleton cells, skipping
+interchangeable twins. Only equal output masks are merged, so even
+redundant copies could not lose an isomorphism class.
+
+For the matching test, consider each candidate vertex cover $C$.
+The subgraph induced by its complement must be a matching together
+with isolated vertices. Let $K$ be the endpoints of those forced edges.
+They extend to a matching of size at most
+\[
+           |K|/2+\text{maximum matching size of }L-K,
+\]
+and this size is attainable. Compare it with $|C|$. Matching numbers
+on vertex subsets are evaluated recursively, leaving the first vertex
+unmatched or matching it in each possible way.
+
+Call vertices of degree nine or ten \emph{low} in this section and call
+the other vertices \emph{high}. Every high vertex has degree at least
+eleven. Fix a labeling of each low link realizing its row in the table
+below. Vertices are numbered from zero, and the bit of index
+$j(j-1)/2+i$ represents $ij$ for $i<j$. The last column specifies
+payments from a high neighbor in each position of the link to the low
+vertex, in units of $1/130$. Exponents denote repetition.
+\[
+\begin{array}{c|c|r|l}
+  &d&\text{mask}&\text{payments by position}\\ \hline
+ A&9&4067537664    &30^8,\ 0\\
+ B&9&4135170816    &30^4,\ 20^4,\ 0\\
+ C&9&4202041088    &30^6,\ 10^2,\ 0\\
+ D&9&27632108976   &30^7,\ 0^2\\
+ E&10&761755033760 &7^{10}\\
+ F&10&1034927321856&7^{10}
+\end{array}
+\]
+
+The Python verifier computes options by the preceding matching test
+on the link minus its root. For an option specifying $w$, reject $w\in K$
+and omit $w$ in the extension calculation. Keep only inclusion-minimal
+missed sets for each designation. On the low side every retained set
+has a safe realization. Indeed, if the subgraph outside the root and
+its neighbors has maximum degree at least two, every option is safe.
+In the other cases the verifier checks this assertion by explicitly
+enumerating matchings and vertex covers on the root-deleted link.
+
+For every pair of low links, compare each choice of roots of the same
+degree, trying all bijections between their neighborhoods. The only
+pair of rooted links for which Lemma~\ref{lem:kfour-pair} fails to give
+a contradiction for some bijection consists of two copies of $B$, both
+rooted at position $8$. Exactly $16$ of the $24$ bijections survive
+there. Thus the low vertices induce isolated vertices and disjoint
+edges. For each such edge the four common neighbors occupy positions
+$0,1,2,3$ in both links.
+
+For each of the $210$ links of order eleven, flag a vertex $x$ with
+each low rooted link of the same root degree as $x$ for which some
+bijection avoids the reduction at $x$. The positions admitting $B$ with
+root in $\{0,1,2,3\}$ are always independent, as checked by the verifier.
+Consequently all low neighbors at a vertex of degree eleven are
+independent in its link, so there are at most five by
+\eqref{eq:kfour-expand}. Place at each position the largest payment
+among its flags, or zero if there are none. The maximum sum on an
+independent set of size at most five has the following distribution.
+\[
+\begin{array}{c|rrrrrr}
+ \text{sum}&0&20&30&40&50&60\\ \hline
+ \text{number of links}&100&16&55&7&8&24
+\end{array}
+\]
+Thus a vertex of degree eleven pays at most $60$ units.
+
+\subsection{Discharging}
+
+In the link at a high vertex of degree $d$, suppose the low neighbors
+induce $i$ isolated vertices and $j$ edges. Then
+\begin{equation}\label{eq:kfour-count}
+                           2i+3j\le d-1.
+\end{equation}
+Indeed, match the isolated ones to distinct high neighbors by
+\eqref{eq:kfour-expand} and Hall's theorem. Take this matching together
+with the $j$ edges. All remaining edges in the link are covered by
+the $d-i-2j$ high neighbors. Unless $i=j=0$, the single-link condition
+forces $d-i-2j>i+j$, proving \eqref{eq:kfour-count}.
+
+If $d=12$, there are at most six low neighbors. Otherwise
+\eqref{eq:kfour-count} gives $i=1$, $j=3$. The five high neighbors
+are independent. Indeed, if two of them are adjacent, the isolated low
+neighbor has at least two neighbors in the link, which are independent.
+Match it to one outside that adjacent pair. This edge, the adjacent
+pair and the three low pairs would give a matching of size five whose
+deletion leaves the five high neighbors as a vertex cover.
+
+It remains to check the links with five independent high neighbors.
+Each endpoint of a low pair has degree three in the link, by the four
+common positions in $B$. Hence each pair chooses two disjoint
+two-element subsets of the five high positions as its neighborhoods
+there. Fix the first choice by symmetry, let the two other pairs choose
+any such unordered pair of subsets with repetition, and let the isolated
+low position choose any two to four of the five high positions.
+The last range follows from the six low link types. Requiring minimum
+degree two leaves $2190$ patterns, possibly with isomorphic repetitions.
+The Python verifier finds a matching passing the discard test in every
+one. This proves the assertion at degree twelve.
+
+\begin{proof}[Proof of Theorem~\ref{thm:kfour}]
+Give each vertex $130$ times its degree in units of charge, and have
+each high vertex make the payments specified in the table. A low
+vertex receives at least $1370-130d$ units, since its only possible low
+neighbor is at the zero position of $B$. A high vertex of degree eleven
+pays at most $60$ units. One of degree twelve pays at most
+$6\cdot30=180$ units, and at degree thirteen
+\eqref{eq:kfour-count} gives at most eight low neighbors, costing at
+most $240$ units. For $d\ge14$ the cost is at most
+$30d\le 130d-1370$. Thus every vertex retains at least $1370$ units.
+The average degree of $H$ is at least $137/13$, contrary to hypothesis.
+\end{proof}
+\section{A further density improvement}\label{sec:extendedgeneral}
+
+\begin{theorem}\label{thm:extendedgeneral}
+If $\mad(G)\le 1831/233=7+200/233$, then $\tau(G)\le 2\nu(G)$,
+with equality precisely when $G$ is classified.
+\end{theorem}
+This strengthens Theorem~\ref{main} by $35/1398$ in the
+allowed maximum average degree. We keep the first-failure graph
+$H$, the eligible sets $B(y)$ and the original payments $z(x)$
+from Sections~\ref{charge} and~\ref{disch}. We change the
+redistribution of the payments. The new ingredient is that a
+degree-eight vertex receiving any payment must have a large neighbor.
+Two further finite exclusions control where the excess can go.
+
+\subsection{Three local exclusions}
+
+\begin{lemma}\label{lem:extra}
+In a first failure the following assertions hold.
+\begin{enumerate}
+\item If $d(x)=8$ and $z(x)>0$, then $x$ has a large neighbor.
+\item If $d(x)=9$, $x$ has exactly five payers and $x$ has no rich
+neighbor, then either $x$ has at most one degree-eight neighbor,
+or it has exactly two and both receive at most $1/5$.
+\item No vertex of degree ten has two incomplete small neighbors
+joined to it by edges of multiplicity four.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+The three calculations use \texttt{general.py}. All new certificates
+are checked by the strict and diamond rules of Section~\ref{verify}.
+We give the generation and coverage details.
+
+\medskip
+\noindent\emph{Degree eight.}
+First, in the $217$ surviving seven-link markings of
+Lemma~\ref{recipients}, every marked position of link degree at least
+four is eligible. The program checks this directly. If the center has
+a small neighbor, all six high positions are eligible.
+
+Suppose $x$ receives a payment but has no large neighbor. There
+cannot be two degree-seven neighbors at which $x$ is eligible,
+even if one makes no payment. Indeed, this would reach step 3
+in the degree-eight test of Lemma~\ref{eightnine}. Each actual
+pairing contributes its initial bound $1/b\ge 1/7$ to the
+upper-bound calculation conditional on no large neighbor, since
+none of the common vertices has known degree nine. Here $b$ is the
+size of the eligible set at the corresponding payer. The two bounds
+would sum to more than $1/5$. The only marking with this property
+is the excluded component $K_9$ minus an edge. Thus only the payer
+$y$ can be at a position of link degree at least four among
+the degree-seven neighbors of $x$.
+
+Repeat the last calculation of Section~\ref{disch}, now allowing
+all of the surviving seven-link markings. In an eight-link choose
+$y$ at a position of degree four through six. Place any further
+degree-seven neighbors at positions of degree at most three,
+marking the other positions. Check the marked common graph at each
+additional degree-seven position and use all compatible pairings at
+$y$, requiring eligibility. The case of a small neighbor at $y$ is
+included as in Lemma~\ref{eightnine}. Exclude the certificates
+in families \texttt{78} and \texttt{close} and discard a pairing
+if a neighbor of $x$ has known degree exceeding eight.
+For $b=4,5,6,7$ respectively, the remaining profile counts are
+$0,21,3850,1457$. A profile can appear with several values of $b$.
+Their union contains $5235$ distinct labeled edge sets.
+
+Of these, $5197$ have direct two-center certificates in
+\texttt{eight.gz}. For each of the other $38$ profiles, make
+every common neighbor already of degree eight an additional
+center. Its neighborhood is known in full by hypothesis.
+Specify every missing adjacency between opposite exclusive sets
+in both ways, again discarding a neighbor of $x$ of known degree
+above eight. This leaves $1378$ completions. Every one has a strict
+certificate in \texttt{full.gz}. This proves part 1.
+
+\medskip
+\noindent\emph{Degree nine.}
+Suppose $x$ has five payers, at least two degree-eight neighbors and
+no rich neighbor. It has no small neighbor. One of multiplicity four
+is excluded by Lemma~\ref{lem:ninefive}, and one of multiplicity
+three would give three large common neighbors, its three positions
+of multiplicity four. No degree-seven neighbor of $x$ can have a
+small neighbor either, since the resulting clique of six high
+neighbors would put five high neighbors at $x$.
+Thus in every paired profile of $x$ with a payer all vertices are
+nonsmall and no neighbor of $x$ can have more than nine known
+neighbors.
+
+If $x$ has just two high neighbors, every payer sees both.
+Neither high neighbor $h$ can have $z(h)>1/5$. In that case apply
+the test on the $80$ markings in Lemma~\ref{eightnine} at $h$,
+with distinguished marked position $x$. This position has at most
+one marked neighbor and at least five unmarked neighbors, contradicting
+the verified bound of three. It remains to exclude three and four
+high neighbors.
+
+Write $U$ for the high positions in $L_x$ and $P$ for its five
+payers. Enumerate independently the graphs up to isomorphism on
+$U$ and its complement in $L_x$. If $|U|=3$, distinguish the additional
+nonpaying position of degree seven in every way. Its link degree is
+two or three, since at link degree at least four the degree-nine
+vertex $x$ would be eligible and receive a positive payment.
+
+For reproducibility, the following describes the cross-edge
+enumeration in \texttt{generate}. At each $y\in P$ choose a subset
+$V\subseteq U$ of at least two neighbors. Write $A$ for the already
+known neighbors of $y$ in the graph on the degree-seven positions.
+Require $4\le |V|+|A|\le6$. In every marked seven-link rooted at an
+eligible position take the graph on the neighbors of the root,
+matching its marked and unmarked parts to $V,A$ in all ways
+preserving the two internal graphs. Require the corresponding
+edges and nonedges between $V$ and $A$, as well as the choice
+of $V$ at $y$. Combine one such specification for each payer
+whenever they agree. Try both values of every remaining cross edge.
+Retain minimum link degree two and the common-neighbor test on
+adjacent degree-seven positions of Lemma~\ref{pair}.
+
+At most $|U|-2$ high positions may already have degree nine in
+the specified graph including $x$. For the remaining cases use
+the full pairings of Lemma~\ref{eightnine} at every payer, requiring
+eligibility and the upper bound nine on known degrees at neighbors
+of $x$. The counts are
+\[
+\begin{array}{c|rrr}
+ |U| & \text{link candidates}&\text{discarded by degree nine}
+     &\text{all payers admit pairings}\\\hline
+ 3 &1832&464&84\\
+ 4 &9814&149&848
+\end{array}
+\]
+In every case in the last column, some payer has all possible
+pairings excluded by the $354$ certificates of \texttt{nine.gz}.
+This proves part 2.
+
+\medskip
+\noindent\emph{Degree ten.}
+Let $v,w$ be the proposed two incomplete neighbors at $x$, with
+common sets $A_v,A_w$ as in Lemma~\ref{specialten}. Each is a
+four-set with a missing pair, and they overlap in at most one vertex.
+Label the other eight neighbors of $x$ by $a,\ldots,h$.
+Take $A_v=\{a,b,c,d\}$ missing $cd$. The choices for $A_w$ and
+its missing pair, up to interchanging $v,w$, are
+\[
+ (efgh,gh),\quad (aefg,fg),\quad (cefg,cg),\quad (cefg,fg).
+\]
+Indeed, the sets are disjoint, share an anchor, share a nonanchor,
+or share a position of different kinds. All remaining adjacencies
+within the eight-set can vary, giving sixteen binary choices in
+each case. The generator visits their orbits under the permutations
+preserving the two four-sets and their missing pairs, allowing
+interchange. The four group orders are $32,8,8,4$. Discard any
+link at $x$ of minimum degree below two. For the centers $v,w,x$,
+the resulting $38\,242$ profiles have $38\,180$ strict certificates
+and $62$ diamond certificates, checked in generator order in
+\texttt{ten.gz}. This proves part 3.
+\end{proof}
+
+\subsection{Redistributing the payments}
+
+Multiply all payments of Section~\ref{charge} by $2000$, so each
+degree-seven vertex pays $2000$ units in total and at most $500$
+to each recipient. At degree eight retain up to $330$ units. If
+$z(x)>1/4$ send the excess above $330$ to one rich neighbor.
+Otherwise split any excess equally among all large neighbors.
+This is possible by Lemmas~\ref{eightnine} and~\ref{lem:extra}.
+A transfer is at most $2000/3-330<337$, and at most $170$ if
+its destination is not rich.
+
+A degree-nine vertex receives at most $85$ units from any one
+degree-eight neighbor $h$. If $z(h)\le 1/5$ the bound is $70$.
+Otherwise $h$ cannot have the receiving vertex as its only large
+neighbor, by the single degree-nine neighbor test in
+Section~\ref{disch}. That argument is local. It uses only the
+degrees in the closed neighborhood of $h$ and the multiplicity
+bound on the last edge leaving it. Any positive transfer to the
+degree-nine vertex is therefore split among at least two recipients.
+
+At degree nine retain up to $2660$ units, sending any excess to
+one rich neighbor. We show that this is possible and that the excess
+is at most $495$. With at most four payers the bound is
+$4\cdot500+5\cdot85<2660$. With five payers and no rich neighbor,
+Lemma~\ref{lem:extra} gives at most $2500+\max\{85,2\cdot70\}<2660$.
+With five payers and a rich neighbor the excess is at most
+$2500+3\cdot85-2660=95$.
+
+With six payers there is a rich neighbor by Lemma~\ref{eightnine}.
+If there are two remaining degree-eight neighbors, at least one
+of them receives at most $1/5$ before redistribution. Suppose
+otherwise. In the link of either such neighbor $h$, take the
+distinguished position $x$ representing the degree-nine vertex.
+It sees at most two marked positions. The test on the $80$ markings
+in Lemma~\ref{eightnine} gives at most three unmarked neighbors
+of $x$. Each of the six payers sees at least one of the two
+degree-eight vertices, since it sees two high neighbors of $x$.
+Thus each sees exactly one, and each degree-eight vertex sees
+three payers. For these three payers the sum in that test is
+at most six, since the only other high position they can see
+besides $h$ is the rich one. This contradicts the lower bound nine.
+The excess with six payers is therefore at most
+$3000+85+70-2660=495$.
+
+\begin{proof}[Proof of Theorem~\ref{thm:extendedgeneral}]
+Let $Z(x)$ be the final number of units held by a high vertex.
+Keep the counts $s,t,r=s+t$ of Lemma~\ref{localpayment}.
+We claim
+\begin{equation}\label{eq:enhancedbudget}
+  2000+Z(x)+1332s+2220t\le2330(d-7)
+\end{equation}
+at every high vertex of degree $d$, strictly if $d\ge10$.
+The assertion at degree eight follows from the retention limit.
+At degree nine and $r=0$ the retention limit gives the bound.
+It is strict when there is no rich neighbor by the calculations above.
+At degree nine with $r>0$, Lemma~\ref{lem:ninefive} gives $s=1$,
+$t=0$, no payers and at most four transfers each of at most $85$.
+This gives a strict bound.
+
+For $d\ge10$ compare the left side to $2000+500d$, leaving a margin
+of $1830(d-10)-10$. Every neighbor sends at most $500$ and counted
+small neighbors send nothing. Hence the difference from this baseline
+is at most $832s+1720t$. At a rich vertex of degree at least eleven
+this is at most $1720(d-10)$, below the margin. At a rich vertex of
+degree ten there are no small neighbors. If it has a payer it has
+at least two high neighbors, each sending at most $495$.
+If it has no payer the bound is strict. Equality would require eight
+payers and two degree-nine neighbors each sending $495$.
+All eight payers must see both degree-nine neighbors. But a sender
+of $495$ has six payers, two degree-eight neighbors and a rich
+neighbor, leaving no room for eight degree-seven neighbors.
+
+Now suppose $x$ is not rich. For $r=0$ there is at least one small
+neighbor, saving $500$. If at least $h$ neighbors are high and at
+least $\ell$ are large, the difference from the baseline is at most
+\begin{equation}\label{eq:enhancedbound}
+                832s+1720t-330h-170\ell ,
+\end{equation}
+since high neighbors send at most $170$ to $x$ and large neighbors
+send nothing. We use the common-set counts established in the proof
+of Lemma~\ref{localpayment}.
+
+For $r=1$ take $h=4,\ell=2$. This suffices except when $d=10$ and
+$t=1$. Even there $h\ge5$ suffices. If there are just four high
+neighbors, they form the common set at the incomplete small vertex
+since a degree-seven member would force at least five high neighbors.
+Two members are large anchors. Each other member of degree eight
+sees $x$ and both anchors, so sends $x$ at most $170/3$.
+The total is at most $2000+2500+2\cdot170/3+2220<6990$.
+
+For $r\ge2,t=0$ use $h=\ell=6$ and $r\le(d-1)/2$.
+The difference is at most $416(d-1)-3000$, strictly within
+the margin for $d\ge11$. For $d=10$ use $r\le3$ instead.
+For $r\ge2,t\ge1$ use $h=5,\ell=0$, giving
+$1720r-888s-1650$. When $r=2,d\ge11$ this is at most $1790<1820$.
+When $r=2,d=10$ Lemma~\ref{lem:extra} forces $s=t=1$.
+Then $h=6,\ell=4$ in~\eqref{eq:enhancedbound} gives $-108$.
+If $r\ge3,t\ge2$, use $r\le d-9$ and $d\ge12$.
+The difference is at most $1720(d-9)-1650$, below the margin.
+Finally for $r\ge3,t=1$ use $r\le d-8$, $s\ge2$ and $d\ge11$.
+The bound $1720(d-8)-1776-1650$ is again strict.
+
+In particular~\eqref{eq:enhancedbudget} is strict at every vertex
+of degree at least ten and at every vertex of degree nine if there
+is no rich vertex. If there is no large vertex, every degree-eight
+vertex receives zero by Lemma~\ref{lem:extra}. There is a high vertex
+by the small-vertex and recipient lemmas. Thus the sum is strict.
+Each small vertex contributes $5\cdot1332=3\cdot2220=6660$, and
+$\sum Z(x)=2000n_7$. With the notation of Section~\ref{disch},
+\[
+ 2000|V(H)|<2330(D-2n_5).
+\]
+The average degree exceeds $7+200/233$, as required.
+\end{proof}
+\section{A stronger strict bound without a four-clique}\label{sec:newkf}
+
+\begin{theorem}\label{thm:newkf}
+Let $G$ be a $K_4$-free finite simple graph with a triangle.
+If $\mad(G)<399/37$, then $\tau(G)\le 2\nu(G)-1$.
+In particular this includes $\mad(G)=137/13$.
+\end{theorem}
+
+Use the minimal graph $H$ of Section~\ref{sec:kfour}. A vertex of
+degree nine or ten is low. Its link has one of the labels
+$A,\ldots,F$ in that section. A neighbor occupies the \emph{special}
+position if it is in position 8 of link $B$. All other positions
+are ordinary. Recall that a low-low edge can only join two special
+positions. At a vertex of degree eleven the low neighbors are
+independent.
+
+\subsection{A reduction with three centers}
+
+Let $x$ be a vertex of degree eleven and let $y,z$ be two of its
+low neighbors. They are nonadjacent. Call $x,y,z$ the centers,
+and let $J_u$ be the link of a center $u$ with the other centers
+removed. Its vertices are terminals. Choose at most one triangle on
+each of $xy,xz$ using a terminal tip, with different tips if both
+are chosen. Let $p$ be the number chosen. In $J_u$ choose a matching
+$M_u$ avoiding the tips already used at $u$. The matchings must be
+edge-disjoint. Since common neighbors of adjacent vertices are
+independent, a matching at $x$ cannot share a terminal edge with
+either side. We check the two side matchings against each other. Take their triangles at the respective centers as well.
+All these triangles are pairwise edge-disjoint.
+
+Choose a vertex cover $C_u$ of $J_u-M_u$. For $i=y,z$, put $e_i=1$
+if some common neighbor of $x,i$ is outside $C_x\cup C_i$, and put
+$e_i=0$ otherwise. Delete the center stars and the matching edges.
+Pay the matching edges, the edges from $u$ to $C_u$ for each $u$,
+and the edges $xi$ where $e_i=1$. This meets all lost triangles.
+The cost is at most twice the packing gain exactly when
+\begin{equation}\label{eq:newkfreduce}
+ \sum_{u\in\{x,y,z\}}\bigl(|C_u|-|M_u|\bigr)+e_y+e_z\le 2p .
+\end{equation}
+For the reduction we also require an edge $ab$ of exactly one
+$J_u$ outside all three matchings, neither endpoint incident to a
+matching at either of the other centers. A second triangle through
+$ab$ exists by the multiplicity bound. Its third vertex is outside
+the centers. It cannot use another edge of $J_u$, since that link
+is triangle-free, and it avoids the other matchings by construction.
+It survives. Consequently~\eqref{eq:newkfreduce} contradicts strictness
+on proper subgraphs with a triangle.
+
+\begin{lemma}\label{lem:newkf}
+The following statements hold.
+\begin{enumerate}
+\item At a vertex of degree twelve there are at most four low
+neighbors. If there are more than two, its position at every low
+neighbor is special.
+\item A vertex $x$ of degree eleven is in an ordinary position
+at at most one low neighbor.
+\item Suppose $x$ is special at $y$ and every neighbor of $y$
+has degree eleven. If $z\ne y$ is another low neighbor of $x$,
+then for fixed $x,z$ there is at most one such $y$. Moreover one
+of the following holds.
+\begin{enumerate}
+\item $\lambda(xz)\le 3$. Every edge from $x$ to a common neighbor
+of $x,y$ has multiplicity at most four, and every edge from $x$
+to a common neighbor of $x,z$ has multiplicity at least five.
+\item $\lambda(xz)=4$. The position of $x$ at $z$ is 8 in $A,B$
+or $C$. Of the four edges from $x$ to common neighbors of $x,y$,
+at most two have multiplicity at least five. The same bound holds
+for $x,z$.
+\end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Here are the details of the finite verification. The programs are
+\texttt{gen12.cpp} and \texttt{degree11.py}. Extending the
+triangle-free generator in Section~\ref{sec:kfour} to order twelve
+uses a 128-bit edge mask, written as its two 64-bit halves. The
+counts of all links, links of minimum degree at least two, and
+links remaining after the matching test at order twelve are
+$1\,262\,180$, $529\,474$ and $34$. Apply the low-side flags of
+Section~\ref{sec:kfour} at every position of these $34$ links.
+Exactly $20,8,5,1$ links have respectively $0,1,2,4$ positions
+admitting a flag. The last has only special flags, proving part 1.
+
+For every link of order eleven, use each pair of nonadjacent
+positions admitting low flags. Try every flagged low link and
+root at each of the two positions. Identify the neighbors of that
+root with the corresponding common positions at $x$ by every
+bijection. These sets are independent. The checker uses
+representatives of ordered pairs under automorphisms of the
+eleven-link and representatives of bijections under root-fixing
+automorphisms of the low links. It checks the root orbits explicitly.
+This gives $33\,475$ assignments.
+
+The two low links may share vertices outside $N_H[x]$.
+Take all partial bijections between the two sets of such vertices,
+checking at each identification that the adjacencies to already
+identified vertices agree. This includes adjacencies to vertices
+common to all three links. This construction exhausts the possible
+overlaps. Edges not fixed by the three links are irrelevant to
+the reduction.
+
+For two ordinary positions the checker finds a reduction on every
+profile, $387\,177$ in total. It generates matchings in each terminal
+link by leaving the first vertex unused or matching it to any neighbor,
+then tests vertex subsets for the cover requirement. It can discard
+options dominated in cost and in the set of tips left uncovered,
+since it uses only successful certificates. For each identification
+it checks that the three matchings are edge-disjoint, that
+\eqref{eq:newkfreduce} holds and that the indicated surviving edge
+exists. As a second check, \texttt{transported} rebuilds the actual
+packing and cover on the identified labels and tests every
+triangle through a center. This proves part 2.
+
+When at least one position is special, $276\,845$ profiles have
+another common neighbor of $y,z$ in ordinary positions at both.
+If $y$ has only degree-eleven neighbors, this is impossible by
+part 2 applied there. For $2\,388$ more profiles the checker uses
+the three-center reduction. The remaining $123$ profiles have
+the following forms, with masks as in Section~\ref{sec:kfour}.
+The pairs give the positions of $y,z$ in the link at $x$,
+up to automorphism, in that order.
+\[
+\begin{array}{rccr}
+\toprule
+ \text{mask}&(y,z)&\text{case}&\text{profiles}\\\midrule
+16004910334932992 &(5,0)&\text{(a)}&75\\
+14418524731564032 &(6,0)&\text{(a)}&3\\
+14207007804854016 &(5,4)\text{ or }(4,5)&\text{(b)}&45\\
+\bottomrule
+\end{array}
+\]
+For the last row the other root is position 8 of $A,B$ or $C$.
+The program checks both orientations when both positions are special.
+It also takes all images of the displayed position pairs under
+automorphisms of the corresponding link. For a fixed second position
+there is at most one first position. The multiplicities are just
+degrees of vertices in that link. This proves part 3.
+\end{proof}
+
+\subsection{Interactions between exceptional positions}
+
+Call a type $B$ vertex \emph{deficient} if all nine of its
+neighbors have degree eleven. Each vertex $x$ of degree eleven
+selects the low neighbor $z$ at which it is ordinary if one
+exists. This is unique by Lemma~\ref{lem:newkf}.
+If $x$ is the special neighbor of a deficient $y$, and selects
+$z$, call $y$ a \emph{child} of $z$ at the position $x$.
+If $x$ makes no selection, associate $y$ with $x$ instead.
+
+\begin{lemma}\label{lem:kfchild}
+The positions of children at a low vertex $z$ are independent
+in its link. A child has no children. A type $B$ vertex with
+special neighbor of degree eleven has at most two children.
+A vertex of type $A,C,D$ whose neighbors all have degree eleven
+has at most three children.
+If two deficient vertices are associated with the same vertex,
+neither has children.
+\end{lemma}
+
+\begin{proof}
+For a child $y$ of $z$ at $x$ the possible links at $x$ are
+the three exceptional rows of Lemma~\ref{lem:newkf}. The
+following table expands them. Use the order of the rows there.
+Take $t$ adjacent to $z$ in $L_x$ with $\lambda(xt)=5$.
+Besides $z$, the neighbors of $t$ in $L_x$ are a pair $U$
+adjacent to $y$ and a pair $V$ nonadjacent to $y$.
+\[
+\begin{array}{c|ccccc}
+\toprule
+ \text{row}&y&z&t&U&V\\\midrule
+ 1&5&0&6,7,8&3,4&9,10\\
+ 2&6&0&9,10&3,4&7,8\\
+ 3&5&4&9,10&7,8&0,1\\
+ 3&4&5&7,8&9,10&2,3\\
+\bottomrule
+\end{array}
+\]
+Each vertex of $U$ has degree eleven and is ordinary at $y$,
+since $x$ is the special neighbor of $y$. Also the edges from
+$x$ to $U$ have multiplicity four or five. We use the same
+table if $x$ is special at both $y$ and $z$ and both are
+deficient, in which case only row 3 applies.
+
+A further check of the $210$ eleven-links uses the flags of
+Section~\ref{sec:kfour}. If a position $r$ admits link $B$
+rooted at one of $0,1,2,3$, and $r,p,g$ make a path in the
+eleven-link with $p$ of link degree at least four and $g$
+of link degree five, then
+\[
+                          N(r)\subseteq N(g)
+\]
+within that link. Also, if $r$ has the same flag and $p$ is
+a neighbor of $r$ of link degree four, every position of link
+degree five is adjacent to $r$ or $p$. The loop in
+\texttt{root\_check} of \texttt{degree11.py} checks the inclusion
+on all $45$ ordered triples satisfying its hypotheses and the
+adjacency assertion on all $46$ such triples for the second test.
+
+Suppose two children $y_1,y_2$ at positions $x_1,x_2$ of $z$
+have adjacent positions. At least one, say the second, is in
+case (a) of Lemma~\ref{lem:newkf}, since (b) permits only
+position 8 at $z$. Thus $\lambda(x_1x_2)=5$ by the first two
+rows. Apply the table at each position, using the other as $t$.
+The two pairs $U_1,U_2$ are disjoint since no degree-eleven
+vertex is ordinary at two low vertices. Both are in the four
+common neighbors of $x_1,x_2$ other than $z$. Hence $U_1=V_2$.
+
+Take $h\in U_1$. In $L_h$ apply the inclusion above to
+$r=y_1,p=x_1,g=x_2$. Indeed $h$ sees $x_1$ in $L_{y_1}$, so
+is in positions 0 through 3 there, and $h\in V_2$ gives
+$\lambda(hx_2)=5$ by rows 1 and 2. Thus the two other common
+neighbors of $h,y_1$ besides $x_1$ must both see $x_2$.
+Each has degree eleven and is ordinary at $y_1$. Inspect the
+neighbors of $h$ in $L_{x_2}$ other than $x_1$. In row 1 two
+see $y_2$ and two see $z$. Those seeing $y_2$ are impossible
+since $x_2$ is already special there, and at most one of the
+others is special at $z$. In row 2 two see $y_2$, one sees
+$z$, and only one remains. Now $z$ has a position of link
+degree two, so is type $D$ with no special position. Again
+there are too few choices. This proves independence.
+
+If the parent $z$ has type $B$, a child at $x$ is in case (a)
+and $x$ is in positions 0 through 3. Its special neighbor $t$
+satisfies $\lambda(xt)=5$. In particular a child $y$ in case
+(a) cannot itself have a child, since all edges from $x$ to
+common neighbors of $x,y$ have multiplicity at most four.
+
+In case (b) suppose a child of $y$ occurs at $s$.
+Then $\lambda(xs)=5$. By row 3 in the link at $x$, with the
+roles of $y,z$ interchanged, the four common neighbors of $x,s$
+other than $y$ all see $z$. By rows 1 and 2 applied at $s$,
+two of those four are ordinary at the child of $y$ and have degree
+eleven. Both would have to be special at $z$, which is impossible.
+This also applies to either of two deficient vertices associated
+with the same $x$.
+
+Now take any collection of children $y_i$ at positions $x_i$
+in case (a) with a common neighbor $t$ in the link of $z$.
+Use the table at each $x_i$. The pairs $U_i$ are pairwise
+disjoint. Moreover no $U_i$ intersects any $V_j$. For $i\ne j$
+suppose $h$ is in both. In $L_h$ the root $y_i$ has the required
+flag in the second test, since $h$ sees $x_i$ in $L_{y_i}$.
+Its neighbor $x_i$ has link degree four and $x_j$ has link
+degree five by rows 1 and 2. But $x_j$ is nonadjacent to $x_i$
+by independence, and cannot see $y_i$, since $x_j$ is already
+ordinary at $z$ and $x_i$ is special at $y_i$.
+This contradicts the second test.
+
+All these pairs lie outside $N[z]$, since their vertices and $z$
+are common neighbors of $x_i,t$ for the relevant $i$. If three
+children occur, $t$ thus sees at least eight vertices outside
+$N[z]$, namely three pairs $U_i$ and one pair $V_j$, as well
+as $z$ and the three $x_i$. Hence $d(t)\ge12$. For type $B$
+every child is in case (a) and all child positions see the
+special position. This proves the asserted bound for $B$.
+
+Finally consider four children at a vertex $z$ of type $A,C,D$.
+There cannot be more by independence and \eqref{eq:kfour-expand}.
+If case (b) occurs then position 8 of $A$ or $C$ is used. In $A$
+the other three positions would lie in $\{4,5,6,7\}$, which
+induces two disjoint edges. In $C$ only 4 and 5 qualify there,
+since 6 and 7 have link degree four. Both are impossible. Thus
+all four are in case (a). Their degrees in the link of $z$ sum
+to at least eleven, since at most one position has degree two.
+One of the remaining five positions therefore sees three of them
+and must have degree at least twelve in $H$.
+\end{proof}
+
+\subsection{Payments}
+
+\begin{proof}[Proof of Theorem~\ref{thm:newkf}]
+Use units of $8/37$. Relative to $399/37$, the deficits at degrees
+nine and ten are respectively $33/4$ and $29/8$ units, and the
+surplus at degree $d\ge11$ is $1+37(d-11)/8$ units.
+
+Each vertex of degree eleven pays one unit to its selected neighbor,
+or reserves one unit if it makes no selection. Each vertex of degree
+at least twelve pays one unit per low neighbor, with the following
+supplements for a low neighbor $z$.
+\begin{itemize}
+\item If $z$ is of type $A,C,D$, add $1/4$.
+\item If $z$ has type $B$ and a low neighbor, each common neighbor
+of this pair adds $1/16$. All four common neighbors have degree at
+least twelve by independence at degree eleven.
+\item If $z$ has type $B$ and special neighbor of degree at least
+twelve, that special neighbor adds $1/4$.
+\item If $z$ has type $B$, is not deficient, has no low neighbor
+and has special neighbor of degree eleven, its neighbors of degree
+at least twelve share a total supplement of $3/4$ equally.
+\end{itemize}
+
+These payments respect the budgets. At degree twelve the cost is
+at most five by Lemma~\ref{lem:newkf}, since more than two low
+neighbors means only special positions. At degree at least thirteen
+let the low neighbors induce $i$ isolated vertices and $j$ pairs.
+By \eqref{eq:kfour-count} the cost is at most
+\[
+      (7/4)i+(17/8)j\le (7/8)(d-1),
+\]
+within budget for $d\ge14$. At degree thirteen $2i+3j\le12$,
+so the cost is below $41/4$ unless $i=6$ and $j=0$.
+In that case at most three of the six can require the full $3/4$
+from this vertex. Indeed, for each such neighbor $z$ the payer is
+ordinary at $z$, and all other neighbors of $z$ have degree eleven.
+Among their common neighbors at least two are ordinary at $z$, by
+the link $B$. These pairs are disjoint and must fit among the seven
+other positions. Thus the total cost is at most
+$6+3(3/4)+3(3/8)<41/4$.
+
+Every deficient vertex receives eight units at ordinary positions.
+If it is a child it has no children. Allocate it a further $1/4$
+from its parent's receipts. A degree-nine parent of type $A,C,D$
+receives nine units and has at most four children by independence
+and \eqref{eq:kfour-expand}. Four children require a neighbor of
+degree at least twelve, which adds the necessary extra $1/4$.
+A degree-ten parent receives ten units and can pay even for ten
+children. There is at most one child per position by
+Lemma~\ref{lem:newkf}.
+
+Consider a type $B$ vertex. If it has a low neighbor, all possible
+child positions are common neighbors of degree at least twelve,
+so there are no children and the vertex receives $8+1/4$.
+If its special neighbor has degree at least twelve, it receives
+$9+1/4$ and has at most four children. If the special neighbor
+has degree eleven and the vertex is not deficient, it receives
+$8+3/4$ and has at most two children.
+
+The remaining deficient vertices are associated with a vertex $x$
+having a reserved unit. At most two are associated with it, since
+otherwise fixing any one as $z$ violates uniqueness in
+Lemma~\ref{lem:newkf}. Two have no children and cost $2/4$.
+A single associated vertex and its at most two children need
+at most $3/4$ in all. Thus every deficit is paid.
+The average degree of $H$ is at least $399/37$, a contradiction.
+\end{proof}
+\subsection{Excluding equality in the charge bound}
+
+\begin{theorem}\label{thm:kfendpoint}
+If $G$ is $K_4$-free, has a triangle and $\mad(G)\le399/37$,
+then $\tau(G)\le 2\nu(G)-1$.
+\end{theorem}
+\begin{proof}
+Use the same minimal graph and payments as in
+Theorem~\ref{thm:newkf}. Every charge bound must now be tight.
+Vertices of degree at least twelve, vertices of degree ten and
+vertices retaining a reserved unit all have strict slack.
+Hence only degrees nine and eleven occur, and every vertex of
+degree eleven selects exactly one ordinary low neighbor.
+All vertices of type $B$ are deficient since a pair of adjacent
+low vertices would force common neighbors of degree at least
+twelve. Thus every type $B$ vertex is a child, and the other
+low vertices each have exactly three children. In particular
+there exists a parent $z$ of type $A,C$ or $D$.
+
+Use $x_i$ for the positions of its children $y_i$. First consider
+positions in case (a). For each such position rows 1 and 2 in
+the table of Lemma~\ref{lem:kfchild} give the same pairs $U_i,V_i$
+for every neighbor of $x_i$ in the link of $z$. Each $h\in V_i$
+is nonadjacent to $y_i,z$ and sees $x_i$, all neighbors of $x_i$
+in $L_z$, and two neighbors of $y_i$ ordinary there, namely
+positions 1 and 2 in the link of $x_i$.
+
+For distinct case (a) positions, $V_i$ and $V_j$ are disjoint.
+Otherwise a shared $h$ sees at least nine vertices of degree
+eleven selecting one of $z,y_i,y_j$. These include $x_i,x_j$,
+at least three vertices in the union of their neighborhoods in
+$L_z$, and two ordinary neighbors of each child. The union has
+size at least three since $L_z$ has at most one position of
+degree two. The listed vertices are distinct by independence
+and uniqueness of selection. Let $r$ be selected by $h$.
+It is distinct from those three low vertices. Of the nine
+neighbors just listed, at most one can see $r$, since it would
+have to be special there. If $\lambda(hr)=2$, then $r$ has
+type $D$ and none can see $r$. In either case $h$ has at least
+two further common neighbors with $r$, besides needing $r$
+itself, contradicting degree eleven.
+
+Consequently any common neighbor $t$ of two case (a) positions
+in $L_z$ has link degree two there. Indeed $t$ sees eight
+vertices outside $N[z]$, since the other disjointness assertions
+for $U_i,V_i,U_j,V_j$ were proved in Lemma~\ref{lem:kfchild}.
+If all three positions were in case (a), their degrees in
+$L_z$ would sum to at least eight. They have only six other
+positions as neighbors. Only the unique possible position of
+degree two can occur twice, giving at most seven incidences.
+
+The remaining possibility uses case (b) at position $x_0=8$
+in $A$ or $C$. The two case (a) positions have disjoint
+neighborhoods in $L_z$, since it has no position of degree
+two. They lie in $\{4,5,6,7\}$ in $A$, or in $\{4,5\}$ in $C$.
+Each sees two positions from 0 through 3 and one other position.
+Thus each of 0 through 3 sees one of them.
+
+Take a common neighbor $t$ of $x_0,z$ with $\lambda(tx_0)=4$,
+and let $x_i$ be the case (a) position adjacent to $t$ in $L_z$.
+Then $\lambda(tx_i)=5$. The final flag test in
+\texttt{root\_check} uses the eleven-link at $t$. For a root
+flagged by $A$ or $C$ in positions 0 through 3, any two neighbors
+of link degrees four and five have at least three common
+neighbors within the link. The program checks this on all ten
+ordered triples. Applying it at the root $z$ gives at least two
+common neighbors of $x_0,x_i$ besides $z$ within $L_t$.
+
+Besides $z$, the neighbors of $x_i$ in $L_t$ are $U_i\cup V_i$.
+Those of $x_0$ are the two vertices of $U_0$ from row 3 and
+position 6 of $L_{x_0}$, as is seen by expanding that mask at
+either of the positions of multiplicity four common to $x_0,z$.
+Consequently some $h\in U_0$ belongs to $U_i\cup V_i$. It
+cannot be in $U_i$ by uniqueness of selection. But membership
+in $V_i$ also fails. Indeed $h$ sees $x_0,x_i$ and the union
+of their neighborhoods in $L_z$, which has size five because
+$U_0$ sees all four positions common to $x_0,z$.
+These seven neighbors select $z$. It sees two more selecting
+$y_i$ as noted above, as well as $y_0$ and two other common
+neighbors with $y_0$ besides $x_0$, both selecting $y_0$.
+This gives twelve distinct neighbors and proves the theorem.
+\end{proof}
+\section{Reductions costing one additional edge}\label{sec:oneabove}
+
+Call a graph $R$ \emph{near-tight} if $\tau(R)=2\nu(R)-1$.
+For this section a graph is considered together with all its
+subgraphs, and we require the joint assertion of Section~\ref{prelim}
+on each of them. In particular the results apply to proper
+subgraphs of a first failure. An edge is \emph{unavoidable} if
+every maximum packing uses it.
+
+Suppose a deletion $D$ in a first failure $H$ supports a packing
+of $m$ triangles and all lost triangles can be covered by $2m+1$
+edges. Then $R=H-D$ has $\nu(R)=k-m$, since
+\[
+  2(k-m)-1\le\tau(R)\le 2\nu(R)\le 2(k-m).
+\]
+Thus $R$ is classified or near-tight. In the latter case none of
+the $2m+1$ cover edges can occur in any minimum cover of $R$,
+since a repetition would give $\tau(H)<2k$. Also, if $D$ together
+with one or two specified edges of $R$ supports a packing of $m+1$
+triangles, every maximum packing of $R$ must use at least one of
+the specified edges.
+
+\begin{lemma}\label{lem:nearone}
+Let $R$ be near-tight. An edge $e=ab$ is unavoidable if and only if
+$F=R-e$ is classified. In this case some two-edge path $axb$ in
+$F$ has both edges on no triangle of $F$.
+\end{lemma}
+\begin{proof}
+Write $r=\nu(R)$. Unavoidability gives
+$2r-2\le\tau(F)\le 2\nu(F)\le 2r-2$, forcing classification.
+Conversely classification forces $\nu(F)<r$ since
+$\tau(F)\le 2r-1$. Call a two-edge path $axb$ an option.
+Every clique component of $F$ contains at most one edge from all
+options together. It cannot contain both $a$ and $b$, and containing
+$ax,ay$ for two options would put $bxy$ in the same component.
+If every option used a clique edge, one could choose minimum covers
+component by component to meet all options, giving
+$\tau(R)\le\tau(F)=2r-2$. This proves the last assertion.
+\end{proof}
+
+\begin{lemma}\label{lem:nearpair}
+Suppose $R$ is near-tight and has no unavoidable edge.
+Let $e,f$ be distinct edges such that $F=R-\{e,f\}$ is classified.
+Then every maximum packing uses at least one of $e,f$ and
+$\nu(F)=\nu(R)-1$. There is exactly one unclassified triangle
+component of $R$. It has the following form.
+\begin{enumerate}
+\item If $e,f$ meet, the component is $K_5$ minus one edge.
+\item If $e,f$ are disjoint, they are opposite edges of a $K_4$.
+Of its other four edges, either one or two adjacent ones belong
+to clique components of $F$. The exceptional component is the
+union of the $K_4$ and these one or two clique components.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Put $r=\nu(R)$. Since $2r-3\le\tau(F)=2\nu(F)\le 2r-1$,
+we have $\nu(F)=r-1$. There is a triangle through each of $e,f$
+avoiding the other, by taking a maximum packing avoiding that other
+edge. Call these triangles the individual choices for the two edges.
+Each choice uses at most one edge of any clique component of $F$,
+because its deleted edge has nonadjacent ends in $F$.
+
+For two edge-disjoint individual choices, one at each edge, a
+maximum packing of $F$ must fail to avoid all their old edges.
+Otherwise we get $r+1$ triangles. In a $K_5$ any two edges can
+be avoided by a maximum packing, by extending them to a four-cycle.
+In a $K_4$ the same holds for incident edges. Hence the two choices
+must each use an edge of the same $K_4$ component of $F$, with
+those edges opposite.
+
+First let $e=va$, $f=vb$. Distinct tips $x,y$ in choices $vax,vby$
+would give edge-disjoint choices. Only $ax,by$ could be opposite
+edges in the same clique, since $va,vb$ are absent in $F$.
+Then $xy$ is an edge there and the triangle $vxy$ puts $v$ in that
+clique, impossible. Thus both choices have a single common tip $x$.
+If $ab$ were absent, $vx$ would be unavoidable. So $abx$ lies
+in a clique component $Q$ of $F$. If $Q$ were a $K_5$, cover $Q$
+using the triple $abx$ and the complementary pair. This covers all
+the added triangles at no extra cost. If $vx$ belongs to any
+triangle of $F$, take a minimum cover containing $vx$ in that
+component and one containing $ab$ in $Q$, with the same contradiction.
+Thus $Q$ is a $K_4$ and $vx$ lies on no triangle of $F$.
+The three new triangles together with $Q$ give precisely the
+component in part 1.
+
+Now let $e=ab$, $f=cd$. Suppose $abx,cdy$ are edge-disjoint
+individual choices. After relabeling, the opposite edges in
+the blocking $K_4$ component $Q$ are $ax,cy$.
+The vertices $b,d$ are outside $Q$. In particular $x,y$ are
+distinct from the four ends of $e,f$.
+A vertex outside a clique component of $F$ has at most one
+neighbor in it. Thus any other tip $x'$ for $ab$ lies outside $Q$,
+since $b$ already sees $x$ in $Q$. The choices $abx',cdy$ are
+edge-disjoint. Their blocking component cannot use $cy$, which would
+put $x'$ in $Q$. If it uses $dy$, it contains $y$ and one of
+$a,b$. The first would put the edge $ay$ in two clique components.
+The second would give $b$ a second neighbor in $Q$. Both are
+impossible. Thus $x$ is unique, and by symmetry so is $y$.
+The minimum cover of $Q$ consisting of $ax,cy$ now covers both
+added triangles, a contradiction.
+
+It follows that every two individual choices, one at each edge,
+share an edge. Each tip for $ab$ therefore lies in $\{c,d\}$,
+and conversely. If both choices are unique, their common edge
+is unavoidable. Otherwise the four cross edges all exist and
+$R$ contains the $K_4$ on the four ends. Any two cross edges
+lying on triangles of $F$ must belong to different clique
+components, since no clique there contains $a,b$ or $c,d$ together.
+If no cross edge is on a triangle of $F$, covering this $K_4$
+costs two extra edges. If two opposite cross edges are on triangles
+of $F$, choose both in minimum covers of their components, covering
+the $K_4$ at no extra cost. As $\tau(R)-\tau(F)=1$, this leaves
+exactly the possibilities of part 2. In both cases the description
+accounts for every added triangle.
+\end{proof}
+
+\begin{theorem}\label{thm:neartriangle}
+For every triangle $T$ of a first failure $H$, the graph $R=H-T$
+has just one triangle component. This component is unclassified,
+spans $V(H)$ and contains all edges of $R$ except for a matching
+of size at most three. The graph $R$ has no unavoidable edge. Deleting any two further edges leaves an unclassified
+graph. In particular every triangle of $H$ belongs to a maximum
+packing avoiding any one prescribed edge outside the triangle.
+\end{theorem}
+
+\begin{proof}
+We first record that in any $K_4$ or $K_5$ in $H$, the edges
+in no external triangle form a matching. For $K_4$ this is
+Lemma~\ref{first}. For completeness suppose that the edges
+$ab,ac$ of a $K_5$ on $a,b,c,d,e$ have no external triangle.
+Delete the two triangles $abc,ade$. The edges $bc,ad,ae,de$ cover
+all lost triangles, so the remainder is classified by
+Lemma~\ref{cert}. Some edge of the retained cycle between
+$\{b,c\}$ and $\{d,e\}$ must be exposed in $H$, since otherwise
+those four cover edges contradict Lemma~\ref{split} with empty $J$.
+Say $bd$ is exposed. The clique component on $bd$ in the remainder
+meets the five-set just at $b,d$. An exposure in $H$ at another
+edge of this component must be through $xb$ or $xd$ with $x$
+outside the five-set, using a deleted edge at $b$ or $d$.
+Adjacency of $x$ to $a$ exposes $ab$. Adjacency to $c$ or $e$
+would put $xdc$ or $xbe$ in the same component of the remainder.
+Thus only $bd$ could be exposed, again contradicting
+Lemma~\ref{split} with empty $J$.
+
+Any such clique in $R$ contains at most one vertex of $T$.
+All exposures that are added when $T$ is restored are incident
+to that vertex. Consequently no such clique in $R$ has at most
+one exposed edge in $R$. Indeed, among three clique vertices
+outside $T$ there would remain two incident unexposed edges in $H$.
+
+By Lemma~\ref{first}, $R$ is near-tight. It follows from the
+preceding observation that $R$ has no clique triangle component.
+The deficits $2\nu-\tau$ of its components are nonnegative by
+minimality and add to one. A component with zero deficit would be
+classified, so there is just one component.
+
+Every edge with both ends outside $T$ keeps all its triangles.
+An edge $ax$ of $R$ with $a\in T$ on no triangle of $R$ has
+exactly two triangles in $H$, through the other vertices $b,c$
+of $T$. Hence $abcx$ is a four-clique. Lemma~\ref{first} prevents
+two such edges at $x$. At $a$, two such neighbors would be an
+independent pair in the link with neighborhood $\{b,c\}$,
+contradicting Corollary~\ref{hall}. The unused edges therefore
+form a matching as claimed. Since every degree in $R$ is at least
+three, this also gives the spanning assertion.
+
+If $g$ were unavoidable, $R-g$ would be classified by
+Lemma~\ref{lem:nearone}. A clique component there gains at most
+one exposed edge when $g$ is restored, since an outside vertex
+has at most one neighbor in that clique in $R-g$. This is impossible.
+If $R-g$ is triangle-free, take a vertex outside the ends of $g$
+and the vertices of $T$, which exists since $H$ has minimum
+degree at least five by Lemma~\ref{degrees}. Its link in $H$
+has at most four edges, although its order is at least five and
+its minimum degree at least two. This also is impossible.
+
+Finally suppose deleting $e,f$ from $R$ leaves a classified graph.
+The disjoint case of Lemma~\ref{lem:nearpair} has a clique component
+of $R-\{e,f\}$ with just one exposed edge in $R$, already excluded.
+In the incident case write $a,b,c$ for the common triangle of the
+two four-cliques of the $K_5$ minus an edge, and $p,q$ for their
+nonadjacent tips. The three edges from $p$ to $a,b,c$ are unexposed
+in $R$. At least two must gain exposures in $H$. Since at most
+one vertex of this four-clique belongs to $T$, it must be $p$.
+Likewise $q$ belongs to $T$. Thus $H$ contains the completed
+$K_5$ and the third vertex of $T$ is outside it. None of the edges
+of $abc$ can then have an external triangle in $H$, contradicting
+the matching property. This proves all the assertions, the last
+by adjoining $T$ to a maximum packing in $R$ avoiding the prescribed
+edge.
+\end{proof}
+
+A remaining case can be stated precisely. If a pair of edges
+$e,f$ meets every maximum packing in $R=H-T$, then
+$\nu(R-\{e,f\})=\nu(R)-1$ by single-edge avoidance, and
+$R-\{e,f\}$ is again near-tight by Theorem~\ref{thm:neartriangle}
+and the bound on the loss of two cover edges. The classification
+in Lemma~\ref{lem:nearpair} does not apply to that residual.
+\section{Small vertex separators}\label{sec:separation}
+
+\begin{theorem}\label{thm:sep}
+Every first failure of the joint assertion is $5$-vertex-connected.
+\end{theorem}
+\begin{proof}
+Suppose $V(H)=A\sqcup S\sqcup B$, where $1\le |A|,|B|$,
+$|S|\le4$ and there are no edges from $A$ to $B$. Write
+$E=E(H[S])$ and $m=|E|$. For $X=A,B$ and $P\subseteq E$, let
+$H_X(P)$ be the induced graph on $X\cup S$ with the edges in
+$E\setminus P$ removed. Write $a_X=\nu(H_X(\varnothing))$,
+$g_X(P)=\nu(H_X(P))-a_X$ and $t=k-a_A-a_B$.
+
+Two inequalities will be useful. For disjoint $P,Q\subseteq E$,
+\begin{equation}\label{eq:seppack}
+  g_A(P)+g_B(Q)+\nu\big((S,E\setminus(P\cup Q))\big)\le t
+\end{equation}
+by combining three edge-disjoint packings. For every $P\subseteq E$,
+\begin{equation}\label{eq:sepcover}
+  2k\le \tau(H_A(P))+\tau(H_B(P))+m-|P|
+\end{equation}
+by covering both sides with the \emph{same} choice of retained edges,
+then paying all remaining separator edges.
+
+We detail which side graphs must be unclassified. Every $v\in X$
+belongs to a triangle even in $H_X(\varnothing)$, since it has a
+neighbor in $X$ by minimum degree and every edge lies on a triangle.
+Suppose $H_X(P)$ were classified. Every clique triangle component $Q$
+meeting $X$ must have at least two vertices in $S$. Indeed, with at
+most one such vertex, the new external triangles in $H$ can expose
+only edges incident with that vertex. The remaining clique vertices
+give two incident unexposed edges, contradicting the matching property
+in the proof of Theorem~\ref{thm:neartriangle}. We also use that any
+vertex of $H_X(P)$ outside $Q$ has at most one neighbor in $Q$.
+
+The following choices of $P$ therefore all give unclassified sides.
+\begin{enumerate}
+\item For $P=\varnothing$ the two required separator vertices
+would be nonadjacent. For $P=E$ or $E\setminus\{e\}$, choose
+$v\in X\cap V(Q)$. No vertex of the other side can expose any
+edge of $Q$ at $v$, and restoring one edge of $E$ exposes at
+most one of them by the outside-neighbor property. Again two
+incident edges would be unexposed.
+\item If $P$ is a single edge or the edges of one triangle, all
+clique components meeting $X$ must coincide. Each uses an edge
+of $P$ and all such edges lie together. Hence $X$ is a clique
+of order at most three. A singleton cannot have degree five,
+and otherwise every vertex of $X$ has degree at most six, hence
+exactly five by Lemma~\ref{degrees}. This contradicts the
+independence of degree-five vertices in Lemma~\ref{smalldegree}.
+\item If $P$ is a star of at least two edges, $Q$ has precisely two
+vertices in $S$, the center and a leaf. A second leaf lies outside
+$Q$ and already sees the center. Among the at most two vertices
+of $S$ outside $Q$, at most one can thus see any vertex in
+$X\cap V(Q)$, and it sees at most one. Some vertex of $X\cap V(Q)$
+therefore has no neighbor in $S\setminus V(Q)$ even in $H$.
+None of its clique edges can gain an exposure, a contradiction.
+\end{enumerate}
+
+Taking $P=E$ in \eqref{eq:sepcover} and using $g_X(E)\le t$ now
+gives $2t\le4t-2$. Taking $P=\varnothing$ gives $2t\le m-2$.
+Thus $|S|=4$, $m\ge4$, and $t\in\{1,2\}$.
+
+If $t=1$, the full-side bound is tight and
+$\tau(H_X(E))=2a_X+1$ on each side. Removing any $e\in E$ gives
+$\tau(H_X(E\setminus\{e\}))\ge2a_X$. Since these graphs are
+unclassified, both gains on $E\setminus\{e\}$ equal one.
+Thus $g_X(\{e\})=0$ on either side by \eqref{eq:seppack}.
+For $m=4$, take $P=\{e\}$. For $m\ge5$, take $P$ complementary
+to a triangle of $H[S]$, hence a star. In this case too both gains
+vanish by \eqref{eq:seppack}, reserving the triangle. Both sides are
+unclassified in either case, so \eqref{eq:sepcover} yields
+$2t\le-2+3=1$, impossible.
+
+We are left with $t=2$ and $m=6$. The separator is a $K_4$, and
+equality for $P=\varnothing$ gives
+$\tau(H_X(\varnothing))=2a_X-1$ on both sides. The increments
+$c_X(P)=\tau(H_X(P))-\tau(H_X(\varnothing))$ therefore satisfy
+\[
+  c_A(P)+c_B(P)\ge |P|,\qquad
+  c_X(P)\le 2g_X(P)\quad\text{when }H_X(P)\text{ is unclassified}.
+\]
+For every $e\in E$, some side has a positive gain on $\{e\}$.
+Adjacent edges cannot have positive singleton gains on opposite
+sides, since the triangle avoiding their common vertex would give
+a third gain in \eqref{eq:seppack}. Adjacency connects the six
+edges, so all singleton gains occur on the same side, say $A$.
+
+For any adjacent pair $P$, reserve the triangle avoiding their
+common vertex and assign the third edge at that vertex to side $A$.
+By \eqref{eq:seppack} this forces $g_B(P)=0$, whence $c_A(P)\ge2$.
+For a triangle with edge set $U\subset E$, every cover of $H_A(U)$
+contains some $e\in U$, and deleting that cover edge leaves a
+cover of $H_A(U\setminus\{e\})$. Therefore $c_A(U)\ge3$ and
+$g_A(U)\ge2$. On the complementary star $W=E\setminus U$, we
+get $g_B(W)=0$. Also $g_A(W)\le1$ by reserving the triangle $U$.
+Both star sides are unclassified, so $c_A(W)+c_B(W)\le2<|W|$.
+This final contradiction proves the theorem, since $H$ has at least
+six vertices.
+\end{proof}
+
+\section{Deleting up to seven arbitrary edges}\label{sec:delete7}
+
+\begin{theorem}\label{thm:delete7}
+Let $H$ be a first failure of the joint assertion, with $k=\nu(H)$.
+For each nonempty set $D$ of at most seven edges, $H-D$ is unclassified. In particular,
+\[
+ \tau(H-D)\le 2\nu(H-D)-1,\qquad
+ k-\nu(H-D)\le\left\lfloor (|D|-1)/2\right\rfloor .
+\]
+\end{theorem}
+\begin{proof}
+Suppose $F=H-D$ is classified. Write $S$ for the set of ends of $D$, $s=|S|\le14$ and $n=|V(H)|$. We use the conclusion of the proof of Theorem~\ref{thm:extendedgeneral} that
+\begin{equation}\label{eq:delete7density}
+                      |E(H)|>1831n/466 .
+\end{equation}
+A clique triangle component $Q$ of $F$ has order $q=4$ or 5. Its unexposed edges in $H$ form a matching by the argument of Theorem~\ref{thm:neartriangle}. In particular $Q$ contains at most two vertices outside $S$, since an exposure requires a deleted edge between the clique and a vertex outside it. Every outside vertex has at most one neighbor in $Q$ in $F$, as two such neighbors would bring the vertex into the component.
+
+\paragraph{A vertex without a clique.}
+If $x\notin S$ belongs to no clique component of $F$, the edges of its link in $H$ all belong to $D$. This link has minimum degree at least two. By Lemma~\ref{degrees} it has at least seven vertices, since a five-vertex link has at least nine edges and degree six is excluded. Thus the link is precisely the seven deleted edges, forming a $7$-cycle or disjoint cycles of lengths three and four. We have $S=N_H(x)$, with no old edge inside $S$. This rules out every clique component since each needs at least two vertices of $S$. Consequently every vertex outside $S$ has the same link, and these vertices are pairwise nonadjacent. There are at least three such vertices by minimum degree at the vertices of $S$. Using two different centers, pack four triangles over four consecutive cycle edges with alternating centers, using the four-cycle when present. The seven deleted edges themselves cover every triangle, contrary to equality in $H$.
+
+\paragraph{A finite bound on the number of vertices.}
+Every vertex outside $S$ now belongs to at least one clique component. The following enumeration gives $n\le17$. It uses a relaxation of the possible components, so no realization of the enumerated families is assumed. Only components meeting $V(H)\setminus S$ are recorded.
+
+For each deletion graph $(S,D)$ generate the possible pairs $(R,t)$ where $R=V(Q)\cap S$ is independent in the deletion graph, $t\in\{1,2\}$ and $|R|+t=q$. Use $t$ distinct temporary positions for the other vertices of $Q$. Two different components have at most one common vertex, so a pair cannot be repeated. At $z\in S\setminus R$ with a deleted neighbor in $R$, try every choice of at most one old neighbor in $Q$, avoiding the deleted neighbors. Each pair among these neighbors, old and deleted together, exposes an edge of $Q$. Discard assignments for which the edges left unexposed do not form a matching. These tests see all possible exposures, since no other vertex can have a deleted edge to $Q$. Keep a pair if it has at least one assignment.
+
+Enumerate subfamilies of these pairs, requiring that any two projected sets meet in at most one vertex. On $S$ take as known old edges all pairs within any of the projected sets. For each chosen $(R,t)$ discard the subfamily if some vertex outside $R$ in $S$ has more than one known neighbor in $R$. If there is just one, require it as the old neighbor wherever that vertex was tested. Discard the subfamily if no choice for a component survives.
+
+There is one further necessary test. If a temporary position $x$ represents a vertex in just this one clique, it needs at least $6-q$ additional neighbors by minimum degree. Any such neighbor $z$ is in $S$ with degree at least two in $D$. Indeed $xz$ belongs to no triangle of $F$, and the two or more triangles through it in $H$ need different deleted edges at $z$, since $x\notin S$. Thus $z$ cannot have a known old neighbor in $R$. When tested at this clique its old neighbor must be $x$. For each assignment count the positions having fewer than $6-q$ possible additional neighbors under those tests. Take the minimum count at each clique and sum these minima to obtain $b$. At least $b$ positions must represent vertices used in more than one clique. Every vertex represented $j\ge2$ times reduces the count by $j-1\ge j/2$. Hence
+\[
+                 n\le s+\sum_{(R,t)} t-\lceil b/2\rceil .
+\]
+
+Here is the full range of the finite check. The columns give the number of deletion graphs, the total number of pairs with a surviving initial assignment, and the maximum of the last upper bound.
+\[
+\begin{array}{c|rrr}
+ |D|&\text{Graphs}&\text{Pairs}&\text{Maximum}\\\hline
+1&1&0&2\\
+2&2&0&4\\
+3&5&1&6\\
+4&11&22&8\\
+5&26&168&10\\
+6&68&961&13\\
+7&177&4571&17
+\end{array}
+\]
+The verifier is \texttt{sparse/delete7.py}. For each number of edges generate connected graphs by adding a missing edge or a leaf to a smaller connected graph, starting from one edge. Completeness follows by removing a leaf or an edge on a cycle. Canonicalize by sorting the degrees and minimizing the edge list over permutations within equal-degree classes. Combine the resulting connected graphs in nondecreasing order, with repetitions. No isolates occur in $(S,D)$. In the subfamily search, a branch may be skipped when even the sum of the remaining compatible weights $t$ cannot improve the upper bound already attained. This preliminary maximum ignores the penalty and branches on including or excluding the next pair.
+
+\paragraph{The density contradiction.}
+In an induced subgraph of $F$ every triangle component is a clique of order three, four or five. Put
+\[
+ M(i)=\max\left(\left\{\left\lfloor i^2/4\right\rfloor\right\}
+    \cup\left\{\binom q2+i-q+M(i-q):3\le q\le\min(i,5)\right\}\right).
+\]
+This bounds the edge count on $i$ vertices by Mantel's theorem in the triangle-free case, and otherwise by removing a clique component and counting at most one edge to it per outside vertex.
+
+For $6\le n\le13$, $M(n)+7\le1831n/466$. For $14\le n\le16$ in the presence of a clique, require $q\ge4$ in the first removal and omit the triangle-free alternative. The resulting upper bounds including the seven edges are $48,54,61$, respectively, all too small. For $n=17$ we need at least two recorded cliques since $s\le14$. After removing the first, the second still contains a triangle. Requiring a second removal with $q\ge3$ gives at most $64$ edges including the seven, again too few. If $F$ is triangle-free then $n=s\le14$. At $n=14$,~\eqref{eq:delete7density} requires all $49$ edges allowed by Mantel's theorem, hence $F=K_{7,7}$ and $|D|=7$. Four deleted edges lie in the same part. Give them four distinct tips in the other part. This packs four triangles against a seven-edge cover. All cases are impossible.
+
+The two stated inequalities now follow by minimality and $2k\le\tau(H-D)+|D|$.
+\end{proof}
+
+\begin{corollary}
+If a triple $B$ meets every maximum packing of $H$, write $L=H-B$. Then $\nu(L)=k-1$, $\tau(L)=2k-3$, and deleting any set of at most four further edges leaves an unclassified graph. In particular if two such edges block all maximum packings of $L$, deleting them leaves a graph with packing number $k-2$ and covering number $2k-5$.
+\end{corollary}
+\begin{proof}
+Apply Theorem~\ref{thm:delete7} first to $B$ and then to the union with the further edges, using the loss of at most one cover edge per deletion.
+\end{proof}
+
+\section{Further questions}
+Theorem~\ref{thm:neartriangle} leaves a specific obstruction to
+continuing the one-extra-edge argument. Can a pair of edges meet
+all maximum packings of $H-T$ when deleting that pair leaves a
+second near-tight graph? If so, which pairs can arise from two
+competing extensions through different edges of $T$?
+Theorem~\ref{thm:sep} also raises the question whether every
+separator of order five must isolate a vertex of degree five.
+
+For the numerical bounds, can payments at degree eight be
+redistributed so that the general threshold reaches eight?
+In the four-clique-free case, the endpoint proof requires
+exact equality in all charge estimates. Can a bound on the
+distance to a vertex with positive slack give a uniform
+improvement beyond $399/37$?
+
+\begin{thebibliography}{99}
+\bibitem{Eriksson1}
+L. Eriksson,
+Tuza's conjecture for $K_4$-free graphs with maximum average degree
+below $67/7$ via matching-subtracted star reducibility,
+\href{https://airr.science/papers/ARR-2026-0A6X7NTV5C944BBB/versions/v1/}
+{AIRR report ARR-2026-0A6X7NTV5C944BBB}, v1 (2026).
+
+\bibitem{Eriksson2}
+L. Eriksson,
+Breaking the $\mad(G)<7$ barrier for Tuza's conjecture:
+$\mad(G)<249/35$ for general graphs via arbitrary-core cluster
+reducibility and asymmetric discharging,
+\href{https://airr.science/papers/ARR-2026-0PKPPVR9PP97M8VC/versions/v1/}
+{AIRR report ARR-2026-0PKPPVR9PP97M8VC}, v1 (2026).
+
+\bibitem{Gupta}
+A. Gupta, Tuza's conjecture for graphs of maximum degree at most seven,
+preprint (2026), \href{https://arxiv.org/abs/2608.06538}{arXiv:2608.06538}.
+
+\bibitem{Kandasamy}
+A. Kandasamy, Tuza's conjecture for graphs of maximum degree at most $10$,
+preprint (2026), \href{https://arxiv.org/abs/2610.15269}{arXiv:2610.15269}.
+
+\bibitem{Puleo}
+G. J. Puleo, Tuza's conjecture for graphs of maximum average degree
+less than $7$, \emph{European J. Combin.} \textbf{49} (2015), 134--152.
+
+\bibitem{Tsujimura}
+Y. Tsujimura, Triangle-overlap cores and density bounds for Tuza's
+conjecture, preprint (2026),
+\href{https://arxiv.org/abs/2611.11128}{arXiv:2611.11128}.
+
+\bibitem{Tuza}
+Zs. Tuza, A conjecture on triangles of graphs,
+\emph{Graphs Combin.} \textbf{6} (1990), 373--380.
+
+\bibitem{Nguyen}
+N. M. Vuong, A third of the way from 3 to 2: An improved upper bound for
+Tuza's conjecture, preprint (2026),
+\href{https://arxiv.org/abs/2612.12882}{arXiv:2612.12882}.
+\end{thebibliography}
+\end{document}
+
